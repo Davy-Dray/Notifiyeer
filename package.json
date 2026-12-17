@@ -1,0 +1,22 @@
+{
+  "name": "notifyeer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "dev:api": "pnpm --filter @notifyeer/api dev",
+    "dev:worker": "pnpm --filter @notifyeer/worker dev",
+    "dev:web": "pnpm --filter @notifyeer/web dev",
+    "db:generate": "pnpm --filter @notifyeer/db generate",
+    "db:migrate": "pnpm --filter @notifyeer/db migrate:dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}
