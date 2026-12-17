@@ -1,7 +1,7 @@
 import {
+  extendZodWithOpenApi,
   OpenAPIRegistry,
   OpenApiGeneratorV3,
-  extendZodWithOpenApi,
 } from "@asteasolutions/zod-to-openapi";
 import { HealthResponseSchema } from "@notifyeer/shared";
 import { z } from "zod";

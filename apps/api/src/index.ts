@@ -5,8 +5,7 @@ import { createApp } from "./app.js";
 
 const logger = createLogger("api");
 const port = Number(process.env.API_PORT ?? 4000);
-const rabbitUrl =
-  process.env.RABBITMQ_URL ?? "amqp://notifyeer:notifyeer_dev@localhost:5672";
+const rabbitUrl = process.env.RABBITMQ_URL ?? "amqp://notifyeer:notifyeer_dev@localhost:5672";
 
 const broker = createBrokerClient(rabbitUrl, logger);
 
@@ -14,10 +13,7 @@ async function start() {
   try {
     await broker.connect();
   } catch (err) {
-    logger.warn(
-      { err },
-      "Initial RabbitMQ connection failed; will keep retrying in background",
-    );
+    logger.warn({ err }, "Initial RabbitMQ connection failed; will keep retrying in background");
   }
 
   const app = createApp({ broker, logger });

@@ -6,8 +6,7 @@ import { createLogger } from "@notifyeer/shared/logger";
 
 const logger = createLogger("worker");
 const healthPort = Number(process.env.WORKER_HEALTH_PORT ?? 4001);
-const rabbitUrl =
-  process.env.RABBITMQ_URL ?? "amqp://notifyeer:notifyeer_dev@localhost:5672";
+const rabbitUrl = process.env.RABBITMQ_URL ?? "amqp://notifyeer:notifyeer_dev@localhost:5672";
 
 const broker = createBrokerClient(rabbitUrl, logger, { prefetch: 10 });
 
@@ -42,10 +41,7 @@ async function start() {
   try {
     await broker.connect();
   } catch (err) {
-    logger.warn(
-      { err },
-      "Initial RabbitMQ connection failed; will keep retrying in background",
-    );
+    logger.warn({ err }, "Initial RabbitMQ connection failed; will keep retrying in background");
   }
 
   healthServer.listen(healthPort, "0.0.0.0", () => {

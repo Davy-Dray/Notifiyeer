@@ -12,7 +12,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | # | Feature | Phase | Status |
 |---|---|---|---|
 | 1 | Stack and architecture | Foundation | done |
-| 2 | Coding standards and tooling | Foundation | planned |
+| 2 | Coding standards and tooling | Foundation | done |
 | 3 | Data model | Foundation | planned |
 | 4 | Design system and UI foundation | Foundation | planned |
 | 5 | Direct notification loop | Slice 1 | planned |
@@ -36,11 +36,12 @@ Decide the stack for the API, database, background worker queue, email transport
 - [ ] Review it (fresh model): `/check review stack and architecture` (skipped)
 - [ ] Document it: `/document stack and architecture` (skipped)
 
-### 2. Coding standards and tooling
+### 2. Coding standards and tooling · done
+code in biome.json, .husky/, .github/workflows/ci.yml, package.json
 Capture project conventions into root `AGENTS.md` from the real scaffolded codebase, then install lint, format, type checking, and `pre-commit` enforcement.
 **Done when:** root `AGENTS.md` reflects the real stack, and lint, format, and `pre-commit` checks run clean.
-- [ ] Capture conventions and tooling choices: `/audit`
-- [ ] Install the tooling: `/develop tooling`
+- [x] Capture conventions and tooling choices: `/audit`
+- [x] Install the tooling: `/develop tooling`
 
 ### 3. Data model · needs a decision
 Core entities and relationships that every slice builds on: users, authentication credentials, subjects (topics), subscriptions, channel preferences, quiet hours windows, notifications, and delivery logs.

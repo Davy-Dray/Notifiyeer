@@ -2,11 +2,7 @@ import { checkDatabaseHealth } from "@notifyeer/db";
 import type { HealthResponse } from "@notifyeer/shared";
 import type { BrokerClient } from "@notifyeer/shared/amqp";
 import type { Logger } from "@notifyeer/shared/logger";
-import express, {
-  type NextFunction,
-  type Request,
-  type Response,
-} from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import swaggerUi from "swagger-ui-express";
 import { createOpenApiDocument } from "./openapi.js";
 
@@ -65,12 +61,10 @@ export function createApp(deps: { broker: BrokerClient; logger: Logger }) {
 
   app.use("/api/v1", v1);
 
-  app.use(
-    (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-      logger.error({ err }, "Unhandled API error");
-      res.status(500).json({ error: "Internal server error" });
-    },
-  );
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    logger.error({ err }, "Unhandled API error");
+    res.status(500).json({ error: "Internal server error" });
+  });
 
   return app;
 }
