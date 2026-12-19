@@ -54,8 +54,8 @@ Core entities and relationships that every slice builds on: users, authenticatio
   - [x] Idempotent local seed script and full typecheck/build verification (`AC-4`, `AC-6`)
 - [x] Verify it: `/check verify data model`
 - [x] Test it: `/test data model`
-- [ ] Review it (fresh model): `/check review data model` (skipped)
-- [ ] Document it: `/document data model` (skipped)
+- [x] Review it (fresh model): `/check review data model`
+- [x] Document it: `/document data model`
 
 ### 4. Design system and UI foundation · needs a decision
 Shared visual language, navigation shell, and base components for the small companion web app covering users, topics, preferences, and delivery logs.
