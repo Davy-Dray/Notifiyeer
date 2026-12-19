@@ -239,4 +239,128 @@ describe("Notifyeer web shell", () => {
     await user.click(screen.getByRole("button", { name: "Trigger Error" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Delivery error");
   });
+
+  it("switches themes through the TopBar ThemeToggle menu and persists choice (covers: AC-2)", async () => {
+    mockHealthFetch(200, {
+      service: "notifyeer-api",
+      status: "ok",
+      timestamp: "2026-12-19T12:00:00.000Z",
+      dependencies: { postgres: "ok", rabbitmq: "ok" },
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AppProviders healthPollIntervalMs={0}>
+          <AppRoutes />
+        </AppProviders>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Theme:/i }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Dark" }));
+
+    expect(window.localStorage.getItem("notifyeer-theme")).toBe("dark");
+    expect(document.documentElement).toHaveClass("dark");
+  });
+
+  it("opens the mobile navigation drawer and closes it after navigating (covers: AC-3, AC-6)", async () => {
+    mockHealthFetch(200, {
+      service: "notifyeer-api",
+      status: "ok",
+      timestamp: "2026-12-19T12:00:00.000Z",
+      dependencies: { postgres: "ok", rabbitmq: "ok" },
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AppProviders healthPollIntervalMs={0}>
+          <AppRoutes />
+        </AppProviders>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    const drawer = screen.getByRole("dialog", { name: "Notifyeer" });
+    expect(drawer).toBeInTheDocument();
+
+    await user.click(within(drawer).getByRole("link", { name: /Topics/i }));
+    expect(screen.getByRole("heading", { level: 1, name: "Topics" })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Notifyeer" })).not.toBeInTheDocument();
+    });
+  });
+
+  it("renders Admin RoleBadge on both /users sidebar link and /users page header (covers: AC-3)", async () => {
+    mockHealthFetch(200, {
+      service: "notifyeer-api",
+      status: "ok",
+      timestamp: "2026-12-19T12:00:00.000Z",
+      dependencies: { postgres: "ok", rabbitmq: "ok" },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/users"]}>
+        <AppProviders healthPollIntervalMs={0}>
+          <AppRoutes />
+        </AppProviders>
+      </MemoryRouter>,
+    );
+
+    const mainNav = screen.getByRole("navigation", { name: "Main navigation" });
+    const usersLink = within(mainNav).getByRole("link", { name: /Users/i });
+    expect(within(usersLink).getByText("Admin")).toBeInTheDocument();
+
+    const mainRegion = screen.getByRole("main");
+    expect(
+      within(mainRegion).getByRole("heading", { level: 1, name: "Users" }),
+    ).toBeInTheDocument();
+    expect(within(mainRegion).getAllByText("Admin").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("renders the dev /design component gallery route (covers: AC-3, AC-4)", () => {
+    mockHealthFetch(200, {
+      service: "notifyeer-api",
+      status: "ok",
+      timestamp: "2026-12-19T12:00:00.000Z",
+      dependencies: { postgres: "ok", rabbitmq: "ok" },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/design"]}>
+        <AppProviders healthPollIntervalMs={0}>
+          <AppRoutes />
+        </AppProviders>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Design System Gallery" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Exhaustive Domain Badges")).toBeInTheDocument();
+  });
+
+  it("never nests interactive buttons inside links across any route (covers: AC-6)", () => {
+    mockHealthFetch(200, {
+      service: "notifyeer-api",
+      status: "ok",
+      timestamp: "2026-12-19T12:00:00.000Z",
+      dependencies: { postgres: "ok", rabbitmq: "ok" },
+    });
+
+    for (const route of ["/login", "/topics", "/logs", "/preferences", "/users", "/missing"]) {
+      const { container, unmount } = render(
+        <MemoryRouter initialEntries={[route]}>
+          <AppProviders healthPollIntervalMs={0}>
+            <AppRoutes />
+          </AppProviders>
+        </MemoryRouter>,
+      );
+
+      expect(container.querySelector("a button")).toBeNull();
+      expect(container.querySelector("button a")).toBeNull();
+      unmount();
+    }
+  });
 });

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ChannelBadge } from "../components/domain/ChannelBadge";
 import { PriorityBadge } from "../components/domain/PriorityBadge";
 import { Badge } from "../components/ui/Badge";
-import { Button } from "../components/ui/Button";
+import { buttonVariants } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 
 export function PreferencesPage() {
@@ -32,8 +32,8 @@ export function PreferencesPage() {
           </div>
         }
         action={
-          <Link to="/">
-            <Button variant="secondary">Return to Overview</Button>
+          <Link to="/" className={buttonVariants({ variant: "secondary" })}>
+            Return to Overview
           </Link>
         }
       />

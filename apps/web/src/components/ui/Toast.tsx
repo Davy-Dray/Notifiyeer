@@ -139,12 +139,12 @@ export function ToastProvider({ children }: ToastProviderProps) {
         aria-label="Notifications"
         className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2"
       >
-        <div aria-live="polite" aria-atomic="false" className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           {politeToasts.map((item) => (
             <ToastCard key={item.id} item={item} onDismiss={dismiss} />
           ))}
         </div>
-        <div aria-live="assertive" aria-atomic="false" className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           {assertiveToasts.map((item) => (
             <ToastCard key={item.id} item={item} onDismiss={dismiss} />
           ))}

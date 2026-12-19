@@ -2,7 +2,7 @@ import { Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { RoleBadge } from "../components/domain/RoleBadge";
 import { Badge } from "../components/ui/Badge";
-import { Button } from "../components/ui/Button";
+import { buttonVariants } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 
 export function UsersPage() {
@@ -32,8 +32,8 @@ export function UsersPage() {
           </div>
         }
         action={
-          <Link to="/">
-            <Button variant="secondary">Return to Overview</Button>
+          <Link to="/" className={buttonVariants({ variant: "secondary" })}>
+            Return to Overview
           </Link>
         }
       />

@@ -67,9 +67,9 @@ Shared visual language, navigation shell, and base components for the small comp
   - [x] Build responsive `AppShell`, navigation routes, shared `/health` indicator, `AuthShellContext`, `ErrorBoundary`, and `ToastProvider` (`AC-3`, `AC-5`, `AC-6`)
   - [x] Build owned Radix backed UI components, exhaustive `@notifyeer/shared` domain badges, and dev `/design` gallery (`AC-4`, `AC-6`)
   - [x] Configure Vitest with React Testing Library in `apps/web`, write component and accessibility tests, and verify Docker build and checks (`AC-7`)
-- [ ] Verify it: `/check verify design system and UI foundation`
-- [ ] Test it: `/test design system and UI foundation`
-- [ ] Review it (fresh model): `/check review design system and UI foundation`
+- [x] Verify it: `/check verify design system and UI foundation`
+- [x] Test it: `/test design system and UI foundation`
+- [x] Review it (fresh model): `/check review design system and UI foundation`
 - [ ] Document it: `/document design system and UI foundation`
 
 ## Slice 1: Direct notification loop

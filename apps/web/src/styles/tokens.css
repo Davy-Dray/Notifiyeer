@@ -16,7 +16,7 @@
   --color-surface: #ffffff;
   --color-surface-subtle: #f4f4f5;
   --color-border: #e4e4e7;
-  --color-border-strong: #a1a1aa;
+  --color-border-strong: #71717a;
   --color-ink: #18181b;
   --color-ink-muted: #52525b;
 
@@ -148,7 +148,7 @@
   --color-surface: #18181b;
   --color-surface-subtle: #27272a;
   --color-border: #27272a;
-  --color-border-strong: #52525b;
+  --color-border-strong: #71717a;
   --color-ink: #fafafa;
   --color-ink-muted: #a1a1aa;
 
@@ -179,7 +179,7 @@
   --color-danger-border: #991b1b;
   --color-danger-ink: #fca5a5;
   --color-danger-solid: #dc2626;
-  --color-danger-solid-hover: #ef4444;
+  --color-danger-solid-hover: #b91c1c;
   --color-danger-solid-foreground: #ffffff;
 
   --color-badge-slate-surface: #1e293b;

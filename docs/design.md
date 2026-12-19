@@ -28,7 +28,7 @@ Token definitions live in `apps/web/src/styles/tokens.css` under `@theme` (light
 | `--color-surface` | `#ffffff` | `#18181b` | Elevated card, sidebar, and dialog background |
 | `--color-surface-subtle` | `#f4f4f5` | `#27272a` | Secondary surface, table header, hover fill |
 | `--color-border` | `#e4e4e7` | `#27272a` | 1px structural dividers and card borders |
-| `--color-border-strong` | `#a1a1aa` | `#52525b` | Input borders and control outlines (>= 3:1 against canvas) |
+| `--color-border-strong` | `#71717a` | `#71717a` | Input borders and control outlines (4.83:1 light / 3.67:1 dark on surface) |
 | `--color-ink` | `#18181b` | `#fafafa` | Primary headings and body copy (17.7:1 light / 18.8:1 dark) |
 | `--color-ink-muted` | `#52525b` | `#a1a1aa` | Secondary labels, helper copy, metadata (7.5:1 light / 7.8:1 dark) |
 

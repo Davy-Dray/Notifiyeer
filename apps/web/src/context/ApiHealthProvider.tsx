@@ -20,69 +20,100 @@ export interface ApiHealthContextValue {
 }
 
 const POLL_INTERVAL_MS = 30_000;
+const REQUEST_TIMEOUT_MS = 10_000;
 
 const ApiHealthContext = createContext<ApiHealthContextValue | null>(null);
 
 export interface ApiHealthProviderProps {
   children: ReactNode;
   pollIntervalMs?: number;
+  requestTimeoutMs?: number;
 }
 
 export function ApiHealthProvider({
   children,
   pollIntervalMs = POLL_INTERVAL_MS,
+  requestTimeoutMs = REQUEST_TIMEOUT_MS,
 }: ApiHealthProviderProps) {
   const [status, setStatus] = useState<ApiHealthStatus>("checking");
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const mountedRef = useRef(true);
+  const requestIdRef = useRef(0);
+  const controllerRef = useRef<AbortController | null>(null);
 
-  const loadHealth = useCallback(async (manual = false) => {
-    if (manual) {
-      setIsRefreshing(true);
-    }
+  const loadHealth = useCallback(
+    async (manual = false) => {
+      requestIdRef.current += 1;
+      const requestId = requestIdRef.current;
 
-    try {
-      const response = await fetch("/health", {
-        headers: { Accept: "application/json" },
-      });
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
 
-      let payload: unknown;
+      const isStale = () => !mountedRef.current || requestId !== requestIdRef.current;
+
+      if (manual) {
+        setIsRefreshing(true);
+      }
+
+      const timeoutId =
+        requestTimeoutMs > 0
+          ? window.setTimeout(() => {
+              controller.abort();
+            }, requestTimeoutMs)
+          : undefined;
+
       try {
-        payload = await response.json();
+        const response = await fetch("/health", {
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+        });
+
+        let payload: unknown;
+        try {
+          payload = await response.json();
+        } catch {
+          if (isStale()) return;
+          setStatus("unreachable");
+          setHealth(null);
+          setError(`API returned non-JSON health response (HTTP ${response.status}).`);
+          return;
+        }
+
+        const parsed = HealthResponseSchema.safeParse(payload);
+        if (isStale()) return;
+
+        if (!parsed.success) {
+          setStatus("unreachable");
+          setHealth(null);
+          setError("API returned an unexpected health payload.");
+          return;
+        }
+
+        setHealth(parsed.data);
+        setError(null);
+        setStatus(parsed.data.status === "ok" ? "healthy" : "degraded");
       } catch {
-        if (!mountedRef.current) return;
+        if (isStale()) return;
         setStatus("unreachable");
         setHealth(null);
-        setError(`API returned non-JSON health response (HTTP ${response.status}).`);
-        return;
+        setError("Unable to reach the Notifyeer API at /health.");
+      } finally {
+        if (timeoutId !== undefined) {
+          window.clearTimeout(timeoutId);
+        }
+        if (controllerRef.current === controller) {
+          controllerRef.current = null;
+        }
+        if (!isStale()) {
+          setIsRefreshing(false);
+        }
       }
-
-      const parsed = HealthResponseSchema.safeParse(payload);
-      if (!mountedRef.current) return;
-
-      if (!parsed.success) {
-        setStatus("unreachable");
-        setHealth(null);
-        setError("API returned an unexpected health payload.");
-        return;
-      }
-
-      setHealth(parsed.data);
-      setError(null);
-      setStatus(parsed.data.status === "ok" ? "healthy" : "degraded");
-    } catch {
-      if (!mountedRef.current) return;
-      setStatus("unreachable");
-      setHealth(null);
-      setError("Unable to reach the Notifyeer API at /health.");
-    } finally {
-      if (mountedRef.current && manual) {
-        setIsRefreshing(false);
-      }
-    }
-  }, []);
+    },
+    [requestTimeoutMs],
+  );
 
   const refresh = useCallback(async () => {
     await loadHealth(true);
@@ -95,6 +126,8 @@ export function ApiHealthProvider({
     if (pollIntervalMs <= 0) {
       return () => {
         mountedRef.current = false;
+        controllerRef.current?.abort();
+        controllerRef.current = null;
       };
     }
 
@@ -104,6 +137,8 @@ export function ApiHealthProvider({
 
     return () => {
       mountedRef.current = false;
+      controllerRef.current?.abort();
+      controllerRef.current = null;
       window.clearInterval(timer);
     };
   }, [loadHealth, pollIntervalMs]);

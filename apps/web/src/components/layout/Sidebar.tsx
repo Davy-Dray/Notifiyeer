@@ -15,7 +15,7 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate, showBrand = true, className }: SidebarProps) {
-  const { user, role, isPreviewMode } = useAuthShell();
+  const { user, role, isAuthenticated, isPreviewMode } = useAuthShell();
   const navItems = getVisibleNavItems();
 
   return (
@@ -83,8 +83,10 @@ export function Sidebar({ onNavigate, showBrand = true, className }: SidebarProp
           <div className="mt-2 flex items-center justify-between gap-2">
             {isPreviewMode ? (
               <Badge tone="amber">Preview mode</Badge>
-            ) : (
+            ) : isAuthenticated ? (
               <span className="text-[0.6875rem] text-ink-muted">Authenticated</span>
+            ) : (
+              <span className="text-[0.6875rem] text-ink-muted">Not signed in</span>
             )}
             <Link
               to="/login"

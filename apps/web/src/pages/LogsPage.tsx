@@ -4,7 +4,7 @@ import { ChannelBadge } from "../components/domain/ChannelBadge";
 import { DeliveryStatusBadge } from "../components/domain/DeliveryStatusBadge";
 import { PriorityBadge } from "../components/domain/PriorityBadge";
 import { Badge } from "../components/ui/Badge";
-import { Button } from "../components/ui/Button";
+import { buttonVariants } from "../components/ui/Button";
 import { Card, CardContent } from "../components/ui/Card";
 import { ConnectionIndicator } from "../components/ui/ConnectionIndicator";
 import { EmptyState } from "../components/ui/EmptyState";
@@ -78,8 +78,8 @@ export function LogsPage() {
           </div>
         }
         action={
-          <Link to="/">
-            <Button variant="secondary">Return to Overview</Button>
+          <Link to="/" className={buttonVariants({ variant: "secondary" })}>
+            Return to Overview
           </Link>
         }
       />

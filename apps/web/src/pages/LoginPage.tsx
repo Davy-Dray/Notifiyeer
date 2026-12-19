@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "../components/layout/BrandMark";
 import { Alert } from "../components/ui/Alert";
-import { Button } from "../components/ui/Button";
+import { Button, buttonVariants } from "../components/ui/Button";
 import {
   Card,
   CardContent,
@@ -63,11 +63,9 @@ export function LoginPage() {
         <CardTitle className="text-xs font-normal text-ink-muted">
           No credentials required yet
         </CardTitle>
-        <Link to="/">
-          <Button variant="secondary" size="sm">
-            <span>Continue in preview</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
+        <Link to="/" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+          <span>Continue in preview</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </CardFooter>
     </Card>

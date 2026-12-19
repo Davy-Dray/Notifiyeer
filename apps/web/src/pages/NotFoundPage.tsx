@@ -1,6 +1,6 @@
 import { FileQuestion } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button } from "../components/ui/Button";
+import { buttonVariants } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 
 export function NotFoundPage() {
@@ -12,8 +12,8 @@ export function NotFoundPage() {
         title="404 — Page not found"
         description="The route you requested does not exist in the Notifyeer companion console."
         action={
-          <Link to="/">
-            <Button variant="primary">Back to Overview</Button>
+          <Link to="/" className={buttonVariants({ variant: "primary" })}>
+            Back to Overview
           </Link>
         }
       />
