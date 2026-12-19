@@ -1,83 +1,67 @@
-import { type HealthResponse, HealthResponseSchema } from "@notifyeer/shared";
-import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AppShell } from "./components/layout/AppShell";
+import { AuthLayout } from "./components/layout/AuthLayout";
+import { ErrorBoundary } from "./components/layout/ErrorBoundary";
+import { ToastProvider } from "./components/ui/Toast";
+import { ApiHealthProvider } from "./context/ApiHealthProvider";
+import { AuthShellProvider, type AuthShellState } from "./context/AuthShellContext";
+import { ThemeProvider } from "./context/ThemeProvider";
+import { DesignSystemPage } from "./pages/DesignSystemPage";
+import { LoginPage } from "./pages/LoginPage";
+import { LogsPage } from "./pages/LogsPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { PreferencesPage } from "./pages/PreferencesPage";
+import { TopicsPage } from "./pages/TopicsPage";
+import { UsersPage } from "./pages/UsersPage";
 
-function StatusPage() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+export interface AppProvidersProps {
+  children: ReactNode;
+  authState?: AuthShellState;
+  healthPollIntervalMs?: number;
+}
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadHealth() {
-      try {
-        const res = await fetch("/health");
-        const data: unknown = await res.json();
-        const parsed = HealthResponseSchema.safeParse(data);
-        if (!active) return;
-        if (parsed.success) {
-          setHealth(parsed.data);
-          setError(null);
-        } else {
-          setError("Unexpected health payload from API");
-        }
-      } catch {
-        if (active) setError("Unable to reach Notifyeer API");
-      }
-    }
-
-    void loadHealth();
-    return () => {
-      active = false;
-    };
-  }, []);
-
+export function AppProviders({ children, authState, healthPollIntervalMs }: AppProvidersProps) {
   return (
-    <main
-      style={{
-        fontFamily: "system-ui, sans-serif",
-        maxWidth: 640,
-        margin: "3rem auto",
-        padding: "0 1.25rem",
-      }}
-    >
-      <h1>Notifyeer</h1>
-      <p>Scaffolded companion web app connected to the Express API through Vite dev proxy.</p>
-      <section
-        style={{
-          border: "1px solid #d4d4d8",
-          borderRadius: 8,
-          padding: "1rem",
-          marginTop: "1.5rem",
-        }}
-      >
-        <h2 style={{ marginTop: 0 }}>Stack readiness</h2>
-        {error && <p style={{ color: "#b91c1c" }}>{error}</p>}
-        {!error && !health && <p>Checking API, PostgreSQL, and RabbitMQ...</p>}
-        {health && (
-          <ul>
-            <li>
-              API status: <strong>{health.status}</strong>
-            </li>
-            <li>
-              PostgreSQL: <strong>{health.dependencies.postgres}</strong>
-            </li>
-            <li>
-              RabbitMQ: <strong>{health.dependencies.rabbitmq}</strong>
-            </li>
-          </ul>
-        )}
-      </section>
-    </main>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthShellProvider value={authState}>
+          <ApiHealthProvider pollIntervalMs={healthPollIntervalMs}>
+            <ToastProvider>{children}</ToastProvider>
+          </ApiHealthProvider>
+        </AuthShellProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+      </Route>
+
+      <Route element={<AppShell />}>
+        <Route path="/" element={<OverviewPage />} />
+        <Route path="/topics" element={<TopicsPage />} />
+        <Route path="/logs" element={<LogsPage />} />
+        <Route path="/preferences" element={<PreferencesPage />} />
+        <Route path="/users" element={<UsersPage />} />
+        {import.meta.env.DEV && <Route path="/design" element={<DesignSystemPage />} />}
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<StatusPage />} />
-      </Routes>
+      <AppProviders>
+        <AppRoutes />
+      </AppProviders>
     </BrowserRouter>
   );
 }

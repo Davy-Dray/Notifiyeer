@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Typography */
+  --font-sans:
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Neutrals (light defaults) */
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f4f4f5;
+  --color-border: #e4e4e7;
+  --color-border-strong: #a1a1aa;
+  --color-ink: #18181b;
+  --color-ink-muted: #52525b;
+
+  /* Primary accent & focus */
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-foreground: #ffffff;
+  --color-accent-text: #4f46e5;
+  --color-accent-subtle: #eef2ff;
+  --color-ring: #4f46e5;
+  --color-ring-offset: #ffffff;
+
+  /* Semantic feedback: info */
+  --color-info-surface: #eff6ff;
+  --color-info-border: #bfdbfe;
+  --color-info-ink: #1d4ed8;
+  --color-info-solid: #2563eb;
+
+  /* Semantic feedback: success */
+  --color-success-surface: #ecfdf5;
+  --color-success-border: #a7f3d0;
+  --color-success-ink: #047857;
+  --color-success-solid: #059669;
+
+  /* Semantic feedback: warning */
+  --color-warning-surface: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-warning-ink: #b45309;
+  --color-warning-solid: #d97706;
+
+  /* Semantic feedback: danger */
+  --color-danger-surface: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-danger-ink: #b91c1c;
+  --color-danger-solid: #dc2626;
+  --color-danger-solid-hover: #b91c1c;
+  --color-danger-solid-foreground: #ffffff;
+
+  /* Domain badge families (light defaults, >= 4.5:1 text contrast) */
+  --color-badge-slate-surface: #f1f5f9;
+  --color-badge-slate-border: #cbd5e1;
+  --color-badge-slate-ink: #334155;
+
+  --color-badge-zinc-surface: #f4f4f5;
+  --color-badge-zinc-border: #d4d4d8;
+  --color-badge-zinc-ink: #3f3f46;
+
+  --color-badge-amber-surface: #fffbeb;
+  --color-badge-amber-border: #fcd34d;
+  --color-badge-amber-ink: #92400e;
+
+  --color-badge-blue-surface: #eff6ff;
+  --color-badge-blue-border: #bfdbfe;
+  --color-badge-blue-ink: #1d4ed8;
+
+  --color-badge-emerald-surface: #ecfdf5;
+  --color-badge-emerald-border: #a7f3d0;
+  --color-badge-emerald-ink: #047857;
+
+  --color-badge-orange-surface: #fff7ed;
+  --color-badge-orange-border: #fed7aa;
+  --color-badge-orange-ink: #c2410c;
+
+  --color-badge-red-surface: #fef2f2;
+  --color-badge-red-border: #fecaca;
+  --color-badge-red-ink: #b91c1c;
+
+  --color-badge-indigo-surface: #eef2ff;
+  --color-badge-indigo-border: #c7d2fe;
+  --color-badge-indigo-ink: #3730a3;
+
+  --color-badge-teal-surface: #f0fdfa;
+  --color-badge-teal-border: #99f6e4;
+  --color-badge-teal-ink: #0f766e;
+
+  --color-badge-violet-surface: #f5f3ff;
+  --color-badge-violet-border: #ddd6fe;
+  --color-badge-violet-ink: #5b21b6;
+
+  /* Overlay backdrop */
+  --color-backdrop: rgb(9 9 11 / 0.5);
+
+  /* Radii */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.06);
+
+  /* Animations */
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-slide-in-right: slide-in-right 200ms ease-out;
+  --animate-slide-in-left: slide-in-left 200ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+.dark {
+  --color-canvas: #09090b;
+  --color-surface: #18181b;
+  --color-surface-subtle: #27272a;
+  --color-border: #27272a;
+  --color-border-strong: #52525b;
+  --color-ink: #fafafa;
+  --color-ink-muted: #a1a1aa;
+
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-foreground: #ffffff;
+  --color-accent-text: #818cf8;
+  --color-accent-subtle: #1e1b4b;
+  --color-ring: #818cf8;
+  --color-ring-offset: #09090b;
+
+  --color-info-surface: #172554;
+  --color-info-border: #1e40af;
+  --color-info-ink: #93c5fd;
+  --color-info-solid: #3b82f6;
+
+  --color-success-surface: #052e16;
+  --color-success-border: #166534;
+  --color-success-ink: #6ee7b7;
+  --color-success-solid: #10b981;
+
+  --color-warning-surface: #451a03;
+  --color-warning-border: #92400e;
+  --color-warning-ink: #fcd34d;
+  --color-warning-solid: #f59e0b;
+
+  --color-danger-surface: #450a0a;
+  --color-danger-border: #991b1b;
+  --color-danger-ink: #fca5a5;
+  --color-danger-solid: #dc2626;
+  --color-danger-solid-hover: #ef4444;
+  --color-danger-solid-foreground: #ffffff;
+
+  --color-badge-slate-surface: #1e293b;
+  --color-badge-slate-border: #334155;
+  --color-badge-slate-ink: #cbd5e1;
+
+  --color-badge-zinc-surface: #27272a;
+  --color-badge-zinc-border: #3f3f46;
+  --color-badge-zinc-ink: #d4d4d8;
+
+  --color-badge-amber-surface: #451a03;
+  --color-badge-amber-border: #92400e;
+  --color-badge-amber-ink: #fcd34d;
+
+  --color-badge-blue-surface: #172554;
+  --color-badge-blue-border: #1e40af;
+  --color-badge-blue-ink: #93c5fd;
+
+  --color-badge-emerald-surface: #052e16;
+  --color-badge-emerald-border: #166534;
+  --color-badge-emerald-ink: #6ee7b7;
+
+  --color-badge-orange-surface: #431407;
+  --color-badge-orange-border: #9a3412;
+  --color-badge-orange-ink: #fdba74;
+
+  --color-badge-red-surface: #450a0a;
+  --color-badge-red-border: #991b1b;
+  --color-badge-red-ink: #fca5a5;
+
+  --color-badge-indigo-surface: #1e1b4b;
+  --color-badge-indigo-border: #3730a3;
+  --color-badge-indigo-ink: #a5b4fc;
+
+  --color-badge-teal-surface: #042f2e;
+  --color-badge-teal-border: #115e59;
+  --color-badge-teal-ink: #5eead4;
+
+  --color-badge-violet-surface: #2e1065;
+  --color-badge-violet-border: #5b21b6;
+  --color-badge-violet-ink: #c4b5fd;
+
+  --color-backdrop: rgb(0 0 0 / 0.7);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

@@ -14,7 +14,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack and architecture | Foundation | done |
 | 2 | Coding standards and tooling | Foundation | done |
 | 3 | Data model | Foundation | done |
-| 4 | Design system and UI foundation | Foundation | planned |
+| 4 | Design system and UI foundation | Foundation | in-progress |
 | 5 | Direct notification loop | Slice 1 | planned |
 | 6 | Subject subscriptions and broadcast fanout | Slice 2 | planned |
 | 7 | Priority queuing | Slice 3 | planned |
@@ -57,10 +57,20 @@ Core entities and relationships that every slice builds on: users, authenticatio
 - [x] Review it (fresh model): `/check review data model`
 - [x] Document it: `/document data model`
 
-### 4. Design system and UI foundation · needs a decision
+### 4. Design system and UI foundation · in-progress
+spec [0003](../specs/0003-design-system-and-ui-foundation/index.md) · code in docs/design.md, apps/web/
 Shared visual language, navigation shell, and base components for the small companion web app covering users, topics, preferences, and delivery logs.
 **Done when:** `design.md` defines layout, typography, colors, and base components, and the app shell renders with working navigation between sections.
-- [ ] Design it (spec): `/architect design system and UI foundation`
+- [x] Design it (spec): `/architect design system and UI foundation`
+- [x] Build it: `/develop design system and UI foundation`
+  - [x] Write `docs/design.md` visual system and configure Tailwind CSS v4 tokens, local fonts, and light and dark theming (`AC-1`, `AC-2`)
+  - [x] Build responsive `AppShell`, navigation routes, shared `/health` indicator, `AuthShellContext`, `ErrorBoundary`, and `ToastProvider` (`AC-3`, `AC-5`, `AC-6`)
+  - [x] Build owned Radix backed UI components, exhaustive `@notifyeer/shared` domain badges, and dev `/design` gallery (`AC-4`, `AC-6`)
+  - [x] Configure Vitest with React Testing Library in `apps/web`, write component and accessibility tests, and verify Docker build and checks (`AC-7`)
+- [ ] Verify it: `/check verify design system and UI foundation`
+- [ ] Test it: `/test design system and UI foundation`
+- [ ] Review it (fresh model): `/check review design system and UI foundation`
+- [ ] Document it: `/document design system and UI foundation`
 
 ## Slice 1: Direct notification loop
 
