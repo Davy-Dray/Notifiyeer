@@ -1,7 +1,7 @@
 # 0002. Notifyeer core data model
 
 **Date**: 2026-12-18
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

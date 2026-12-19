@@ -30,21 +30,21 @@ Run these checks against the live Docker Compose stack (`postgres` healthy) afte
 
 ## Commands (added by /develop, 2026-12-19)
 
-- [ ] `docker compose exec -T postgres psql -U notifyeer -d notifyeer -c "\dt" -c "\dT"` -> lists all 8 `snake_case` tables and all 5 PostgreSQL enums -> AC-1
-- [ ] `docker compose exec -T postgres psql -U notifyeer -d notifyeer -c "SELECT tablename, indexname FROM pg_indexes WHERE schemaname = 'public' AND indexdef LIKE '%UNIQUE%' ORDER BY tablename, indexname;"` -> confirms all 7 non primary key unique indexes exist -> AC-2
-- [ ] `docker compose exec -T postgres psql -U notifyeer -d notifyeer -c "SELECT conname, confdeltype FROM pg_constraint WHERE conname = 'notifications_subject_id_fkey';"` -> returns `confdeltype = r` (`ON DELETE RESTRICT`) -> AC-2
-- [ ] `docker compose exec -T postgres psql -U notifyeer -d notifyeer -c "\d deliveries" -c "\d delivery_attempts" -c "\d subscriptions"` -> confirms composite indexes `(subject_id)`, `(status, held_until)`, `(created_at DESC)`, `(user_id, created_at DESC)`, `(status, channel, priority, created_at DESC)`, and `(delivery_id, attempted_at DESC)` exist -> AC-3
-- [ ] `docker compose exec -T api pnpm --filter @notifyeer/db seed && docker compose exec -T api pnpm --filter @notifyeer/db seed` -> both runs exit `0` with identical counts (3 users, 9 channel preferences, 2 subjects, 3 subscriptions, 1 quiet hours window) -> AC-4
-- [ ] `docker compose exec -T -e NODE_ENV=production api pnpm --filter @notifyeer/db seed` -> exits non zero and refuses to run in production -> AC-4
-- [ ] `pnpm db:generate && pnpm typecheck && pnpm build && pnpm lint` -> all workspace packages typecheck, lint, and build cleanly including `apps/web` with zero `@prisma/client` or Node imports -> AC-5, AC-6
+- [x] `docker compose exec -T postgres psql -U notifyeer -d notifyeer -c "\dt" -c "\dT"` -> lists all 8 `snake_case` tables and all 5 PostgreSQL enums -> AC-1
+- [x] `docker compose exec -T postgres psql -U notifyeer -d notifyeer -c "SELECT tablename, indexname FROM pg_indexes WHERE schemaname = 'public' AND indexdef LIKE '%UNIQUE%' ORDER BY tablename, indexname;"` -> confirms all 7 non primary key unique indexes exist -> AC-2
+- [x] `docker compose exec -T postgres psql -U notifyeer -d notifyeer -c "SELECT conname, confdeltype FROM pg_constraint WHERE conname = 'notifications_subject_id_fkey';"` -> returns `confdeltype = r` (`ON DELETE RESTRICT`) -> AC-2
+- [x] `docker compose exec -T postgres psql -U notifyeer -d notifyeer -c "\d deliveries" -c "\d delivery_attempts" -c "\d subscriptions"` -> confirms composite indexes `(subject_id)`, `(status, held_until)`, `(created_at DESC)`, `(user_id, created_at DESC)`, `(status, channel, priority, created_at DESC)`, and `(delivery_id, attempted_at DESC)` exist -> AC-3
+- [x] `docker compose exec -T api pnpm --filter @notifyeer/db seed && docker compose exec -T api pnpm --filter @notifyeer/db seed` -> both runs exit `0` with identical counts (3 users, 9 channel preferences, 2 subjects, 3 subscriptions, 1 quiet hours window) -> AC-4
+- [x] `docker compose exec -T -e NODE_ENV=production api pnpm --filter @notifyeer/db seed` -> exits non zero and refuses to run in production -> AC-4
+- [x] `pnpm db:generate && pnpm typecheck && pnpm build && pnpm lint` -> all workspace packages typecheck, lint, and build cleanly including `apps/web` with zero `@prisma/client` or Node imports -> AC-5, AC-6
 
 ## Value sourcing checks
 
-- [ ] Default channel preferences on registration or seed: each seeded user has 3 `user_channel_preferences` rows (`email` enabled with `address = null`, `sms` disabled, `push` disabled) -> AC-4
-- [ ] Destination address resolution: `user_channel_preferences.address` and `deliveries.recipient_address` accept arbitrary `TEXT` length (email override, E.164 phone, or push token) -> AC-1, AC-5
-- [ ] Quiet hours format and timezone validation: `QuietHoursTimeSchema` accepts `22:00` and `07:00` and rejects `24:00`; `IanaTimezoneSchema` accepts `America/New_York` and rejects `Not/A_Zone` -> AC-5
-- [ ] Subject slug validation: `SubjectSlugSchema` accepts `billing-alerts` and rejects `Billing_Alerts` -> AC-5
-- [ ] DTO safety: `UserDtoSchema` strips or rejects `passwordHash` and all 8 DTO schemas validate ISO 8601 datetime strings and `.nullable()` fields -> AC-5
+- [x] Default channel preferences on registration or seed: each seeded user has 3 `user_channel_preferences` rows (`email` enabled with `address = null`, `sms` disabled, `push` disabled) -> AC-4
+- [x] Destination address resolution: `user_channel_preferences.address` and `deliveries.recipient_address` accept arbitrary `TEXT` length (email override, E.164 phone, or push token) -> AC-1, AC-5
+- [x] Quiet hours format and timezone validation: `QuietHoursTimeSchema` accepts `22:00` and `07:00` and rejects `24:00`; `IanaTimezoneSchema` accepts `America/New_York` and rejects `Not/A_Zone` -> AC-5
+- [x] Subject slug validation: `SubjectSlugSchema` accepts `billing-alerts` and rejects `Billing_Alerts` -> AC-5
+- [x] DTO safety: `UserDtoSchema` strips or rejects `passwordHash` and all 8 DTO schemas validate ISO 8601 datetime strings and `.nullable()` fields -> AC-5
 
 ## Acceptance-criteria coverage
 

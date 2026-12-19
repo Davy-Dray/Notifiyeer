@@ -13,7 +13,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---|---|---|
 | 1 | Stack and architecture | Foundation | done |
 | 2 | Coding standards and tooling | Foundation | done |
-| 3 | Data model | Foundation | in-progress |
+| 3 | Data model | Foundation | done |
 | 4 | Design system and UI foundation | Foundation | planned |
 | 5 | Direct notification loop | Slice 1 | planned |
 | 6 | Subject subscriptions and broadcast fanout | Slice 2 | planned |
@@ -43,7 +43,7 @@ Capture project conventions into root `AGENTS.md` from the real scaffolded codeb
 - [x] Capture conventions and tooling choices: `/audit`
 - [x] Install the tooling: `/develop tooling`
 
-### 3. Data model · in-progress
+### 3. Data model · done
 spec [0002](../specs/0002-data-model/index.md) · code in packages/db/, packages/shared/
 Core entities and relationships that every slice builds on: users, authentication credentials, subjects (topics), subscriptions, channel preferences, quiet hours windows, notifications, and delivery logs.
 **Done when:** schema migrations run cleanly and support subscriptions, priority queues, channel routing, quiet hours, and retry history without breaking changes.
@@ -52,10 +52,10 @@ Core entities and relationships that every slice builds on: users, authenticatio
   - [x] Prisma schema, initial PostgreSQL migration, and `@notifyeer/db` re-exports (`AC-1`, `AC-2`, `AC-3`, `AC-6`)
   - [x] Shared browser safe Zod v3 enum and flat entity DTO schemas in `packages/shared` (`AC-5`)
   - [x] Idempotent local seed script and full typecheck/build verification (`AC-4`, `AC-6`)
-- [ ] Verify it: `/check verify data model`
-- [ ] Test it: `/test data model`
-- [ ] Review it (fresh model): `/check review data model`
-- [ ] Document it: `/document data model`
+- [x] Verify it: `/check verify data model`
+- [x] Test it: `/test data model`
+- [ ] Review it (fresh model): `/check review data model` (skipped)
+- [ ] Document it: `/document data model` (skipped)
 
 ### 4. Design system and UI foundation · needs a decision
 Shared visual language, navigation shell, and base components for the small companion web app covering users, topics, preferences, and delivery logs.
