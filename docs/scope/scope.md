@@ -14,7 +14,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack and architecture | Foundation | done |
 | 2 | Coding standards and tooling | Foundation | done |
 | 3 | Data model | Foundation | done |
-| 4 | Design system and UI foundation | Foundation | in-progress |
+| 4 | Design system and UI foundation | Foundation | done |
 | 5 | Direct notification loop | Slice 1 | planned |
 | 6 | Subject subscriptions and broadcast fanout | Slice 2 | planned |
 | 7 | Priority queuing | Slice 3 | planned |
@@ -57,7 +57,7 @@ Core entities and relationships that every slice builds on: users, authenticatio
 - [x] Review it (fresh model): `/check review data model`
 - [x] Document it: `/document data model`
 
-### 4. Design system and UI foundation · in-progress
+### 4. Design system and UI foundation · done
 spec [0003](../specs/0003-design-system-and-ui-foundation/index.md) · code in docs/design.md, apps/web/
 Shared visual language, navigation shell, and base components for the small companion web app covering users, topics, preferences, and delivery logs.
 **Done when:** `design.md` defines layout, typography, colors, and base components, and the app shell renders with working navigation between sections.
@@ -70,7 +70,7 @@ Shared visual language, navigation shell, and base components for the small comp
 - [x] Verify it: `/check verify design system and UI foundation`
 - [x] Test it: `/test design system and UI foundation`
 - [x] Review it (fresh model): `/check review design system and UI foundation`
-- [ ] Document it: `/document design system and UI foundation`
+- [x] Document it: `/document design system and UI foundation`
 
 ## Slice 1: Direct notification loop
 
