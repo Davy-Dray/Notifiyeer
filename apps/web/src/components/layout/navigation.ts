@@ -1,3 +1,4 @@
+import type { UserRole } from "@notifyeer/shared";
 import {
   Activity,
   BellRing,
@@ -59,6 +60,10 @@ export const DEV_NAV_ITEM: NavItem = {
   devOnly: true,
 };
 
-export function getVisibleNavItems(): ReadonlyArray<NavItem> {
-  return import.meta.env.DEV ? [...CORE_NAV_ITEMS, DEV_NAV_ITEM] : CORE_NAV_ITEMS;
+export function getVisibleNavItems(role?: UserRole | null): ReadonlyArray<NavItem> {
+  const base = import.meta.env.DEV ? [...CORE_NAV_ITEMS, DEV_NAV_ITEM] : CORE_NAV_ITEMS;
+  if (role === undefined) {
+    return base;
+  }
+  return base.filter((item) => !item.adminOnly || role === "admin");
 }

@@ -3,12 +3,26 @@ import { checkDatabaseHealth, prisma } from "@notifyeer/db";
 import type { HealthResponse } from "@notifyeer/shared";
 import { createBrokerClient } from "@notifyeer/shared/amqp";
 import { createLogger } from "@notifyeer/shared/logger";
+import { ProcessDeliveryUseCase } from "./features/delivery/application/process-delivery.js";
+import { PrismaWorkerDeliveryRepository } from "./features/delivery/infrastructure/prisma-worker-delivery-repository.js";
+import { SimulatedChannelAdapter } from "./features/delivery/infrastructure/simulated-channel-adapter.js";
+import { startDeliveryConsumer } from "./features/delivery/presentation/delivery-consumer.js";
+import { loadWorkerConfig } from "./shared/config.js";
 
 const logger = createLogger("worker");
-const healthPort = Number(process.env.WORKER_HEALTH_PORT ?? 4001);
-const rabbitUrl = process.env.RABBITMQ_URL ?? "amqp://notifyeer:notifyeer_dev@localhost:5672";
+const config = loadWorkerConfig();
 
-const broker = createBrokerClient(rabbitUrl, logger, { prefetch: 10 });
+const processDeliveryUseCase = new ProcessDeliveryUseCase(
+  new PrismaWorkerDeliveryRepository(prisma),
+  new SimulatedChannelAdapter(config.simulatedDeliveryDelayMs),
+);
+
+const broker = createBrokerClient(config.rabbitUrl, logger, {
+  prefetch: config.prefetch,
+  onConnect: async (channel) => {
+    await startDeliveryConsumer(channel, processDeliveryUseCase, logger);
+  },
+});
 
 const healthServer = http.createServer(async (req, res) => {
   if (req.url === "/health" && req.method === "GET") {
@@ -44,8 +58,8 @@ async function start() {
     logger.warn({ err }, "Initial RabbitMQ connection failed; will keep retrying in background");
   }
 
-  healthServer.listen(healthPort, "0.0.0.0", () => {
-    logger.info({ port: healthPort }, "Notifyeer worker health server ready");
+  healthServer.listen(config.healthPort, "0.0.0.0", () => {
+    logger.info({ port: config.healthPort }, "Notifyeer worker health server ready");
   });
 
   const shutdown = async (signal: string) => {

@@ -1,5 +1,5 @@
-import { LogIn } from "lucide-react";
-import { Link, NavLink } from "react-router-dom";
+import { LogIn, LogOut } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuthShell } from "../../context/AuthShellContext";
 import { cn } from "../../lib/cn";
 import { RoleBadge } from "../domain/RoleBadge";
@@ -15,8 +15,15 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate, showBrand = true, className }: SidebarProps) {
-  const { user, role, isAuthenticated, isPreviewMode } = useAuthShell();
-  const navItems = getVisibleNavItems();
+  const { user, role, isAuthenticated, isPreviewMode, logout } = useAuthShell();
+  const navigate = useNavigate();
+  const navItems = getVisibleNavItems(role);
+
+  const handleSignOut = () => {
+    logout?.();
+    onNavigate?.();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <div className={cn("flex h-full flex-col bg-surface text-ink", className)}>
@@ -88,17 +95,31 @@ export function Sidebar({ onNavigate, showBrand = true, className }: SidebarProp
             ) : (
               <span className="text-[0.6875rem] text-ink-muted">Not signed in</span>
             )}
-            <Link
-              to="/login"
-              onClick={onNavigate}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-sm text-xs font-medium text-accent-text hover:underline",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              )}
-            >
-              <LogIn className="h-3 w-3" aria-hidden="true" />
-              <span>Sign in</span>
-            </Link>
+            {isAuthenticated && !isPreviewMode ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-1 rounded-sm text-xs font-medium text-accent-text hover:underline",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                )}
+              >
+                <LogOut className="h-3 w-3" aria-hidden="true" />
+                <span>Sign out</span>
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                onClick={onNavigate}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-sm text-xs font-medium text-accent-text hover:underline",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                )}
+              >
+                <LogIn className="h-3 w-3" aria-hidden="true" />
+                <span>Sign in</span>
+              </Link>
+            )}
           </div>
         </div>
       </div>

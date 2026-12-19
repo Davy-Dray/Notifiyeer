@@ -15,7 +15,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 2 | Coding standards and tooling | Foundation | done |
 | 3 | Data model | Foundation | done |
 | 4 | Design system and UI foundation | Foundation | done |
-| 5 | Direct notification loop | Slice 1 | planned |
+| 5 | Direct notification loop | Slice 1 | in-progress |
 | 6 | Subject subscriptions and broadcast fanout | Slice 2 | planned |
 | 7 | Priority queuing | Slice 3 | planned |
 | 8 | Channel preferences and real email delivery | Slice 4 | planned |
@@ -74,10 +74,20 @@ Shared visual language, navigation shell, and base components for the small comp
 
 ## Slice 1: Direct notification loop
 
-### 5. Direct notification loop · needs a decision
+### 5. Direct notification loop · in-progress
+spec [0004](../specs/0004-direct-notification-loop/index.md) · code in packages/shared/, apps/api/, apps/worker/, apps/web/
 The first vertical thread through every layer (merged with the walking skeleton): authenticate a caller or user, send one notification to one user via the API, enqueue it in the background worker, deliver it through one simulated channel, record the delivery log, and trigger and view it in the web app.
 **Done when:** an authenticated request sends a single user notification through the queue to a simulated delivery, stores its status in delivery history, and is visible from the web app.
-- [ ] Design it (spec): `/architect direct notification loop`
+- [x] Design it (spec): `/architect direct notification loop`
+- [x] Build it: `/develop direct notification loop`
+  - [x] Shared Zod contracts, RabbitMQ priority topology, and reconnect plus publisher confirm helpers (`AC-1`, `AC-3`, `AC-4`, `AC-5`, `AC-6`)
+  - [x] API JWT auth, role guards, admin user list, direct send with channel fallback, and broker failure handling (`AC-1`, `AC-2`, `AC-3`, `AC-4`, `AC-8`)
+  - [x] Worker consumer with atomic idempotent claims and simulated adapter, plus cursor paginated delivery reads and OpenAPI (`AC-2`, `AC-5`, `AC-6`, `AC-8`)
+  - [x] Companion web app JWT auth (`/login`), Overview Quick Send, `/logs` detail drawer, and unit, integration, and component tests (`AC-7`, `AC-8`)
+- [ ] Verify it: `/check verify direct notification loop`
+- [ ] Test it: `/test direct notification loop`
+- [ ] Review it (fresh model): `/check review direct notification loop`
+- [ ] Document it: `/document direct notification loop`
 
 ## Slice 2: Subject subscriptions and broadcast fanout
 

@@ -14,14 +14,28 @@ import {
   DialogTrigger,
 } from "./components/ui/Dialog";
 import { ToastProvider, useToast } from "./components/ui/Toast";
+import { DEFAULT_PREVIEW_AUTH_STATE } from "./context/AuthShellContext";
 
 function mockHealthFetch(status: number, body: unknown) {
-  return vi.spyOn(globalThis, "fetch").mockResolvedValue(
-    new Response(JSON.stringify(body), {
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const url = typeof input === "string" ? input : input.toString();
+    if (url.startsWith("/api/v1/users")) {
+      return new Response(JSON.stringify({ data: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    if (url.startsWith("/api/v1/deliveries")) {
+      return new Response(JSON.stringify({ data: [], nextCursor: null }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response(JSON.stringify(body), {
       status,
       headers: { "Content-Type": "application/json" },
-    }),
-  );
+    });
+  });
 }
 
 function ControlledCrash({ shouldThrow }: { shouldThrow: boolean }) {
@@ -63,7 +77,7 @@ describe("Notifyeer web shell", () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/"]}>
-        <AppProviders healthPollIntervalMs={0}>
+        <AppProviders authState={DEFAULT_PREVIEW_AUTH_STATE} healthPollIntervalMs={0}>
           <AppRoutes />
         </AppProviders>
       </MemoryRouter>,
@@ -105,7 +119,7 @@ describe("Notifyeer web shell", () => {
 
     render(
       <MemoryRouter initialEntries={["/"]}>
-        <AppProviders healthPollIntervalMs={0}>
+        <AppProviders authState={DEFAULT_PREVIEW_AUTH_STATE} healthPollIntervalMs={0}>
           <AppRoutes />
         </AppProviders>
       </MemoryRouter>,
@@ -123,7 +137,7 @@ describe("Notifyeer web shell", () => {
 
     render(
       <MemoryRouter initialEntries={["/"]}>
-        <AppProviders healthPollIntervalMs={0}>
+        <AppProviders authState={DEFAULT_PREVIEW_AUTH_STATE} healthPollIntervalMs={0}>
           <AppRoutes />
         </AppProviders>
       </MemoryRouter>,
@@ -158,7 +172,7 @@ describe("Notifyeer web shell", () => {
 
     render(
       <MemoryRouter initialEntries={["/does-not-exist"]}>
-        <AppProviders healthPollIntervalMs={0}>
+        <AppProviders authState={DEFAULT_PREVIEW_AUTH_STATE} healthPollIntervalMs={0}>
           <AppRoutes />
         </AppProviders>
       </MemoryRouter>,
@@ -251,7 +265,7 @@ describe("Notifyeer web shell", () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/"]}>
-        <AppProviders healthPollIntervalMs={0}>
+        <AppProviders authState={DEFAULT_PREVIEW_AUTH_STATE} healthPollIntervalMs={0}>
           <AppRoutes />
         </AppProviders>
       </MemoryRouter>,
@@ -275,7 +289,7 @@ describe("Notifyeer web shell", () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/"]}>
-        <AppProviders healthPollIntervalMs={0}>
+        <AppProviders authState={DEFAULT_PREVIEW_AUTH_STATE} healthPollIntervalMs={0}>
           <AppRoutes />
         </AppProviders>
       </MemoryRouter>,
@@ -302,7 +316,7 @@ describe("Notifyeer web shell", () => {
 
     render(
       <MemoryRouter initialEntries={["/users"]}>
-        <AppProviders healthPollIntervalMs={0}>
+        <AppProviders authState={DEFAULT_PREVIEW_AUTH_STATE} healthPollIntervalMs={0}>
           <AppRoutes />
         </AppProviders>
       </MemoryRouter>,
@@ -352,7 +366,10 @@ describe("Notifyeer web shell", () => {
     for (const route of ["/login", "/topics", "/logs", "/preferences", "/users", "/missing"]) {
       const { container, unmount } = render(
         <MemoryRouter initialEntries={[route]}>
-          <AppProviders healthPollIntervalMs={0}>
+          <AppProviders
+            authState={route === "/login" ? undefined : DEFAULT_PREVIEW_AUTH_STATE}
+            healthPollIntervalMs={0}
+          >
             <AppRoutes />
           </AppProviders>
         </MemoryRouter>,
