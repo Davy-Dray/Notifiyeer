@@ -6,3 +6,191 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum UserRole {
+  admin
+  member
+
+  @@map("user_role")
+}
+
+enum NotificationChannel {
+  email
+  sms
+  push
+
+  @@map("notification_channel")
+}
+
+enum NotificationPriority {
+  low
+  normal
+  high
+  urgent
+
+  @@map("notification_priority")
+}
+
+enum DeliveryStatus {
+  queued
+  held
+  processing
+  sent
+  failed
+  dead_letter
+
+  @@map("delivery_status")
+}
+
+enum DeliveryAttemptStatus {
+  succeeded
+  failed
+
+  @@map("delivery_attempt_status")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.Text
+  displayName  String   @map("display_name") @db.VarChar(120)
+  role         UserRole @default(member)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  channelPreferences   UserChannelPreference[]
+  quietHours           UserQuietHours?
+  subscriptions        Subscription[]
+  createdNotifications Notification[]          @relation("NotificationCreatedBy")
+  deliveries           Delivery[]
+
+  @@map("users")
+}
+
+model UserChannelPreference {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @map("user_id") @db.Uuid
+  channel   NotificationChannel
+  enabled   Boolean             @default(false)
+  address   String?             @db.Text
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channel])
+  @@map("user_channel_preferences")
+}
+
+model UserQuietHours {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  enabled   Boolean  @default(false)
+  startTime String   @map("start_time") @db.VarChar(5)
+  endTime   String   @map("end_time") @db.VarChar(5)
+  timezone  String   @default("UTC") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_quiet_hours")
+}
+
+model Subject {
+  id          String    @id @default(uuid()) @db.Uuid
+  slug        String    @unique @db.VarChar(100)
+  name        String    @db.VarChar(120)
+  description String?   @db.Text
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subscriptions Subscription[]
+  notifications Notification[]
+
+  @@index([archivedAt])
+  @@map("subjects")
+}
+
+model Subscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  subjectId String   @map("subject_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, subjectId])
+  @@index([subjectId])
+  @@map("subscriptions")
+}
+
+model Notification {
+  id              String               @id @default(uuid()) @db.Uuid
+  subjectId       String?              @map("subject_id") @db.Uuid
+  createdByUserId String?              @map("created_by_user_id") @db.Uuid
+  title           String               @db.VarChar(200)
+  body            String               @db.Text
+  priority        NotificationPriority @default(normal)
+  metadata        Json?                @db.JsonB
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subject       Subject?   @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  createdByUser User?      @relation("NotificationCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  deliveries    Delivery[]
+
+  @@index([subjectId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model Delivery {
+  id                  String               @id @default(uuid()) @db.Uuid
+  notificationId      String               @map("notification_id") @db.Uuid
+  userId              String               @map("user_id") @db.Uuid
+  channel             NotificationChannel
+  recipientAddress    String               @map("recipient_address") @db.Text
+  priority            NotificationPriority
+  status              DeliveryStatus       @default(queued)
+  attemptCount        Int                  @default(0) @map("attempt_count")
+  maxAttempts         Int                  @default(3) @map("max_attempts")
+  processingStartedAt DateTime?            @map("processing_started_at") @db.Timestamptz(6)
+  heldUntil           DateTime?            @map("held_until") @db.Timestamptz(6)
+  nextRetryAt         DateTime?            @map("next_retry_at") @db.Timestamptz(6)
+  sentAt              DateTime?            @map("sent_at") @db.Timestamptz(6)
+  deadLetteredAt      DateTime?            @map("dead_lettered_at") @db.Timestamptz(6)
+  lastError           String?              @map("last_error") @db.Text
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  notification Notification      @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempts     DeliveryAttempt[]
+
+  @@unique([notificationId, userId, channel])
+  @@index([status, heldUntil])
+  @@index([createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, channel, priority, createdAt(sort: Desc)])
+  @@map("deliveries")
+}
+
+model DeliveryAttempt {
+  id               String                @id @default(uuid()) @db.Uuid
+  deliveryId       String                @map("delivery_id") @db.Uuid
+  attemptNumber    Int                   @map("attempt_number")
+  channel          NotificationChannel
+  status           DeliveryAttemptStatus
+  errorMessage     String?               @map("error_message") @db.Text
+  providerResponse Json?                 @map("provider_response") @db.JsonB
+  durationMs       Int?                  @map("duration_ms")
+  attemptedAt      DateTime              @default(now()) @map("attempted_at") @db.Timestamptz(6)
+
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  @@unique([deliveryId, attemptNumber])
+  @@index([deliveryId, attemptedAt(sort: Desc)])
+  @@map("delivery_attempts")
+}

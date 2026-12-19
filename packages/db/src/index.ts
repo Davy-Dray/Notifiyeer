@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
@@ -23,4 +23,19 @@ export async function checkDatabaseHealth(): Promise<boolean> {
   }
 }
 
-export { PrismaClient };
+export type {
+  Delivery,
+  DeliveryAttempt,
+  DeliveryAttemptStatus,
+  DeliveryStatus,
+  Notification,
+  NotificationChannel,
+  NotificationPriority,
+  Subject,
+  Subscription,
+  User,
+  UserChannelPreference,
+  UserQuietHours,
+  UserRole,
+} from "@prisma/client";
+export { Prisma, PrismaClient };
