@@ -207,4 +207,92 @@ describe.skipIf(!dbAvailable)("Direct notification loop API integration (AC-1..A
       .expect(200);
     expect(listRes.body.data).toHaveLength(1);
   });
+
+  it("returns 401 from /auth/me after user is deleted, preserves same-millisecond cursor rows, and enforces canonical error envelopes (AC-1, AC-6, AC-8)", async () => {
+    const app = createApp({
+      broker,
+      logger,
+      config: {
+        port: 0,
+        rabbitUrl: RABBIT_URL,
+        jwtSecret: TEST_JWT_SECRET,
+        jwtExpiresIn: "24h",
+      },
+    });
+
+    // Malformed JSON -> 400 BAD_REQUEST
+    const badJson = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Content-Type", "application/json")
+      .send("{not-valid-json")
+      .expect(400);
+    expect(badJson.body.error.code).toBe("BAD_REQUEST");
+
+    // Validation error -> 422 VALIDATION_ERROR
+    const badReg = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ email: "not-an-email", password: "short", displayName: "   " })
+      .expect(422);
+    expect(badReg.body.error.code).toBe("VALIDATION_ERROR");
+
+    // Register a temporary user and verify same-millisecond cursor pagination
+    const email = `cursor-user-${Date.now()}@notifyeer.local`;
+    createdEmails.push(email);
+    const reg = await request(app)
+      .post("/api/v1/auth/register")
+      .send({ email, password: "Password123!", displayName: "Cursor User" })
+      .expect(201);
+
+    const userId: string = reg.body.user.id;
+    const token: string = reg.body.token;
+
+    const notif = await prisma.notification.create({
+      data: {
+        createdByUserId: userId,
+        title: "Microsecond test",
+        body: "Two deliveries in the same millisecond",
+        priority: "normal",
+      },
+    });
+
+    // Insert two deliveries 356 microseconds apart within the exact same millisecond
+    const newerId = crypto.randomUUID();
+    const olderId = crypto.randomUUID();
+    await prisma.$executeRaw`
+      INSERT INTO deliveries (
+        id, notification_id, user_id, channel, recipient_address, priority, status,
+        attempt_count, max_attempts, created_at, updated_at
+      ) VALUES
+      (
+        ${newerId}::uuid, ${notif.id}::uuid, ${userId}::uuid, 'email'::notification_channel,
+        ${email}, 'normal'::notification_priority, 'sent'::delivery_status,
+        1, 3, '2026-12-19T12:00:00.123456Z'::timestamptz, '2026-12-19T12:00:00.123456Z'::timestamptz
+      ),
+      (
+        ${olderId}::uuid, ${notif.id}::uuid, ${userId}::uuid, 'sms'::notification_channel,
+        '+15550009999', 'normal'::notification_priority, 'sent'::delivery_status,
+        1, 3, '2026-12-19T12:00:00.123100Z'::timestamptz, '2026-12-19T12:00:00.123100Z'::timestamptz
+      )
+    `;
+
+    const page1 = await request(app)
+      .get("/api/v1/deliveries?limit=1")
+      .set("Authorization", `Bearer ${token}`)
+      .expect(200);
+    expect(page1.body.data).toHaveLength(1);
+    expect(page1.body.data[0].id).toBe(newerId);
+    expect(page1.body.nextCursor).toBeTruthy();
+
+    const page2 = await request(app)
+      .get(`/api/v1/deliveries?limit=1&cursor=${encodeURIComponent(page1.body.nextCursor)}`)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(200);
+    expect(page2.body.data).toHaveLength(1);
+    expect(page2.body.data[0].id).toBe(olderId);
+    expect(page2.body.nextCursor).toBeNull();
+
+    // Delete user from PostgreSQL and confirm /auth/me returns 401
+    await prisma.user.delete({ where: { id: userId } });
+    await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${token}`).expect(401);
+  });
 });

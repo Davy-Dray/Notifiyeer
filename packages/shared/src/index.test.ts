@@ -1,23 +1,31 @@
 import { describe, expect, it } from "vitest";
 import {
+  ApiErrorResponseSchema,
   ChannelPreferenceDtoSchema,
   DeliveryAttemptDtoSchema,
   DeliveryAttemptStatusSchema,
+  DeliveryDispatchMessageSchema,
   DeliveryDtoSchema,
   DeliveryStatusSchema,
   DependencyStatusSchema,
+  DirectNotificationRequestSchema,
   HealthResponseSchema,
   IanaTimezoneSchema,
+  ListDeliveriesQuerySchema,
+  LoginRequestSchema,
+  NOTIFICATION_PRIORITY_WEIGHTS,
   NotificationChannelSchema,
   NotificationDtoSchema,
   NotificationPrioritySchema,
   QuietHoursDtoSchema,
   QuietHoursTimeSchema,
+  RegisterRequestSchema,
   SubjectDtoSchema,
   SubjectSlugSchema,
   SubscriptionDtoSchema,
   UserDtoSchema,
   UserRoleSchema,
+  WorkerEnvSchema,
 } from "./index.js";
 
 const VALID_UUID = "11111111-1111-4111-8111-111111111111";
@@ -339,5 +347,73 @@ describe("flat entity DTO schemas (covers: AC-5)", () => {
       dependencies: { postgres: "ok", rabbitmq: "ok" },
     });
     expect(health.status).toBe("ok");
+  });
+});
+
+describe("Slice 1 API and worker contracts (covers: AC-1, AC-3, AC-5, AC-6, AC-8)", () => {
+  it("normalizes RegisterRequestSchema and LoginRequestSchema emails and enforces password bounds", () => {
+    const reg = RegisterRequestSchema.parse({
+      email: "  Alice@Notifyeer.Local  ",
+      password: "Password123!",
+      displayName: "  Alice  ",
+    });
+    expect(reg.email).toBe("alice@notifyeer.local");
+    expect(reg.displayName).toBe("Alice");
+
+    expect(
+      RegisterRequestSchema.safeParse({
+        email: "alice@notifyeer.local",
+        password: "a".repeat(73),
+        displayName: "Alice",
+      }).success,
+    ).toBe(false);
+
+    const login = LoginRequestSchema.parse({
+      email: "  ADMIN@NOTIFYEER.LOCAL ",
+      password: "x",
+    });
+    expect(login.email).toBe("admin@notifyeer.local");
+  });
+
+  it("validates DirectNotificationRequestSchema defaults, trimming, and 16 KB metadata limit", () => {
+    const parsed = DirectNotificationRequestSchema.parse({
+      recipientUserId: VALID_UUID,
+      title: "  Hello  ",
+      body: "  World  ",
+    });
+    expect(parsed.priority).toBe("normal");
+    expect(parsed.title).toBe("Hello");
+    expect(parsed.body).toBe("World");
+
+    const oversized = DirectNotificationRequestSchema.safeParse({
+      recipientUserId: VALID_UUID,
+      title: "Too big",
+      body: "Body",
+      metadata: { blob: "x".repeat(17000) },
+    });
+    expect(oversized.success).toBe(false);
+  });
+
+  it("validates DeliveryDispatchMessageSchema, priority weights, pagination query, error envelope, and WorkerEnvSchema", () => {
+    expect(
+      DeliveryDispatchMessageSchema.parse({
+        deliveryId: VALID_UUID,
+        correlationId: VALID_UUID_2,
+      }).deliveryId,
+    ).toBe(VALID_UUID);
+    expect(NOTIFICATION_PRIORITY_WEIGHTS.urgent).toBe(10);
+    expect(NOTIFICATION_PRIORITY_WEIGHTS.low).toBe(1);
+
+    expect(ListDeliveriesQuerySchema.parse({}).limit).toBe(20);
+    expect(ListDeliveriesQuerySchema.safeParse({ limit: 101 }).success).toBe(false);
+
+    expect(
+      ApiErrorResponseSchema.parse({
+        error: { code: "VALIDATION_ERROR", message: "Bad input" },
+      }).error.code,
+    ).toBe("VALIDATION_ERROR");
+
+    expect(WorkerEnvSchema.parse({}).SIMULATED_DELIVERY_DELAY_MS).toBe(0);
+    expect(WorkerEnvSchema.safeParse({ SIMULATED_DELIVERY_DELAY_MS: -1 }).success).toBe(false);
   });
 });

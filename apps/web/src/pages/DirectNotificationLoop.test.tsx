@@ -236,4 +236,112 @@ describe("Direct notification loop web flows (AC-7)", () => {
     expect(screen.getByText("Attempt #1")).toBeInTheDocument();
     expect(screen.getByText("14ms")).toBeInTheDocument();
   });
+
+  it("supports switching to the Register tab on /login and signing up a new member", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/v1/auth/register") {
+        return new Response(JSON.stringify({ token: "reg-jwt-456", user: ALICE_USER }), {
+          status: 201,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (url.startsWith("/api/v1/deliveries")) {
+        return new Response(JSON.stringify({ data: [], nextCursor: null }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          service: "api",
+          status: "ok",
+          timestamp: "2026-12-19T12:00:00.000Z",
+          dependencies: { postgres: "ok", rabbitmq: "ok" },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/login"]}>
+        <AppProviders healthPollIntervalMs={0}>
+          <AppRoutes />
+        </AppProviders>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole("tab", { name: "Register" }));
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Create your Notifyeer account" }),
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/Display name/i), "Alice Member");
+    await user.type(screen.getByLabelText(/Email address/i), "alice@notifyeer.local");
+    await user.type(screen.getByLabelText(/Password/i), "Password123!");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
+    });
+    expect(window.localStorage.getItem(TOKEN_STORAGE_KEY)).toBe("reg-jwt-456");
+  });
+
+  it("paginates /logs with Load more when nextCursor is present (covers: AC-6, AC-7)", async () => {
+    const SECOND_DELIVERY = {
+      ...SAMPLE_DELIVERY,
+      id: "66666666-6666-4666-8666-666666666666",
+      recipientAddress: "bob@notifyeer.local",
+    };
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("cursor=page-2-cursor")) {
+        return new Response(JSON.stringify({ data: [SECOND_DELIVERY], nextCursor: null }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (url.startsWith("/api/v1/deliveries")) {
+        return new Response(
+          JSON.stringify({ data: [SAMPLE_DELIVERY], nextCursor: "page-2-cursor" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          service: "api",
+          status: "ok",
+          timestamp: "2026-12-19T12:00:00.000Z",
+          dependencies: { postgres: "ok", rabbitmq: "ok" },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/logs"]}>
+        <AppProviders
+          authState={{
+            user: ADMIN_USER,
+            role: "admin",
+            isAuthenticated: true,
+            isLoading: false,
+            isPreviewMode: false,
+          }}
+          healthPollIntervalMs={0}
+        >
+          <AppRoutes />
+        </AppProviders>
+      </MemoryRouter>,
+    );
+
+    const loadMoreBtn = await screen.findByRole("button", { name: "Load more" });
+    await user.click(loadMoreBtn);
+
+    expect(await screen.findByText("bob@notifyeer.local")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+  });
 });

@@ -45,21 +45,21 @@ _Steps derived from spec 0004 acceptance criteria and Value sourcing table. `/ch
 
 ## UI / manual
 
-- [ ] Visit `/` unauthenticated -> redirects to `/login` with Sign in and Register tabs -> AC-7
-- [ ] Register a new user with mixed case email and extra spaces -> returns `201`, stores normalized lowercase email, assigns `role: "member"`, and creates 3 default channel preferences (`email` enabled) -> AC-1
-- [ ] Sign in as `admin@notifyeer.local` -> Overview `/` shows Stack Readiness, Send Direct Notification form (recipient list sorted by `displayName, email`), and Recent Deliveries (`limit: 10`) -> AC-2, AC-7
-- [ ] Send direct notification from Overview `/` -> toast shows queued count, form resets, and Recent Deliveries updates to `sent` after worker completes -> AC-3, AC-5, AC-7
-- [ ] Open `/logs`, click `Inspect` on a delivery -> right side drawer loads `GET /api/v1/deliveries/:id` and `GET /api/v1/deliveries/:id/attempts` in parallel showing notification title, body, `providerResponse` JSON, and `durationMs` -> AC-5, AC-6, AC-7
-- [ ] Sign out from sidebar footer and sign in as `alice@notifyeer.local` -> Send card and `/users` sidebar link are hidden, direct navigation to `/users` redirects to `/`, and `/logs` shows only Alice's deliveries -> AC-2, AC-7
+- [x] Visit `/` unauthenticated -> redirects to `/login` with Sign in and Register tabs -> AC-7
+- [x] Register a new user with mixed case email and extra spaces -> returns `201`, stores normalized lowercase email, assigns `role: "member"`, and creates 3 default channel preferences (`email` enabled) -> AC-1
+- [x] Sign in as `admin@notifyeer.local` -> Overview `/` shows Stack Readiness, Send Direct Notification form (recipient list sorted by `displayName, email`), and Recent Deliveries (`limit: 10`) -> AC-2, AC-7
+- [x] Send direct notification from Overview `/` -> toast shows queued count, form resets, and Recent Deliveries updates to `sent` after worker completes -> AC-3, AC-5, AC-7
+- [x] Open `/logs`, click `Inspect` on a delivery -> right side drawer loads `GET /api/v1/deliveries/:id` and `GET /api/v1/deliveries/:id/attempts` in parallel showing notification title, body, `providerResponse` JSON, and `durationMs` -> AC-5, AC-6, AC-7
+- [x] Sign out from sidebar footer and sign in as `alice@notifyeer.local` -> Send card and `/users` sidebar link are hidden, direct navigation to `/users` redirects to `/`, and `/logs` shows only Alice's deliveries -> AC-2, AC-7
 
 ## Commands
 
-- [ ] `pnpm lint && pnpm typecheck && pnpm build` -> all exit `0` with zero warnings -> AC-8
-- [ ] `pnpm test` (with Docker Compose PostgreSQL and RabbitMQ running and `DATABASE_URL` set) -> all unit, integration, and component suites pass -> AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8
-- [ ] `POST /api/v1/notifications/direct` with non UUID `x-request-id: req-123` -> API generates a valid UUID `correlationId` so worker processes cleanly instead of rejecting -> AC-3, AC-5
-- [ ] `POST /api/v1/notifications/direct` to recipient with all channels disabled or blank `email` address -> falls back to `email` using `user.email` -> AC-3
-- [ ] `GET /api/v1/deliveries?limit=1` across two deliveries created in the same millisecond -> microsecond `nextCursor` returns the second row without skipping -> AC-6
-- [ ] `GET /api/v1/auth/me` after deleting user row from PostgreSQL -> returns `401 Unauthorized` -> AC-1
+- [x] `pnpm lint && pnpm typecheck && pnpm build` -> all exit `0` with zero warnings -> AC-8
+- [x] `pnpm test` (with Docker Compose PostgreSQL and RabbitMQ running and `DATABASE_URL` set) -> all unit, integration, and component suites pass -> AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8
+- [x] `POST /api/v1/notifications/direct` with non UUID `x-request-id: req-123` -> API generates a valid UUID `correlationId` so worker processes cleanly instead of rejecting -> AC-3, AC-5
+- [x] `POST /api/v1/notifications/direct` to recipient with all channels disabled or blank `email` address -> falls back to `email` using `user.email` -> AC-3
+- [x] `GET /api/v1/deliveries?limit=1` across two deliveries created in the same millisecond -> microsecond `nextCursor` returns the second row without skipping -> AC-6
+- [x] `GET /api/v1/auth/me` after deleting user row from PostgreSQL -> returns `401 Unauthorized` -> AC-1
 
 ## Acceptance-criteria coverage
 

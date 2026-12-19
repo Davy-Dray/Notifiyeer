@@ -84,8 +84,8 @@ The first vertical thread through every layer (merged with the walking skeleton)
   - [x] API JWT auth, role guards, admin user list, direct send with channel fallback, and broker failure handling (`AC-1`, `AC-2`, `AC-3`, `AC-4`, `AC-8`)
   - [x] Worker consumer with atomic idempotent claims and simulated adapter, plus cursor paginated delivery reads and OpenAPI (`AC-2`, `AC-5`, `AC-6`, `AC-8`)
   - [x] Companion web app JWT auth (`/login`), Overview Quick Send, `/logs` detail drawer, and unit, integration, and component tests (`AC-7`, `AC-8`)
-- [ ] Verify it: `/check verify direct notification loop`
-- [ ] Test it: `/test direct notification loop`
+- [x] Verify it: `/check verify direct notification loop`
+- [x] Test it: `/test direct notification loop`
 - [ ] Review it (fresh model): `/check review direct notification loop`
 - [ ] Document it: `/document direct notification loop`
 
