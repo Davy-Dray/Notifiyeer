@@ -29,5 +29,6 @@ pnpm --filter @notifyeer/shared test
 
 - [0001 Stack and architecture](../../docs/specs/0001-stack-and-architecture/index.md)
 - [0002 Notifyeer core data model](../../docs/specs/0002-data-model/index.md)
+- [0004 Direct notification loop](../../docs/specs/0004-direct-notification-loop/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

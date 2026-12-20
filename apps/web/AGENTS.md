@@ -15,6 +15,7 @@ React 19 and Vite companion single page web app for managing users, topics, pref
 | `src/components/ui/` | Owned Radix UI backed base components (`Button`, `Dialog`, `Drawer`, `Select`, `Switch`, `Toast`, `DataTable`, etc.) |
 | `src/components/domain/` | Exhaustive `@notifyeer/shared` domain badges (`DeliveryStatusBadge`, `PriorityBadge`, `ChannelBadge`, `RoleBadge`) |
 | `src/context/` | Client state providers (`ThemeProvider`, `AuthShellContext`, `ApiHealthProvider`) |
+| `src/lib/api-client.ts` | Typed browser fetch client with `notifyeer-token` Bearer auth and `401` session expiry handling |
 
 ## Commands
 
@@ -40,5 +41,6 @@ pnpm --filter @notifyeer/web test
 
 - [0001 Stack and architecture](../../docs/specs/0001-stack-and-architecture/index.md)
 - [0003 Design system and UI foundation](../../docs/specs/0003-design-system-and-ui-foundation/index.md)
+- [0004 Direct notification loop](../../docs/specs/0004-direct-notification-loop/index.md)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
