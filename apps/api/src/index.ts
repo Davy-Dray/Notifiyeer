@@ -1,28 +1,30 @@
 import { prisma } from "@notifyeer/db";
-import { createBrokerClient } from "@notifyeer/shared/amqp";
+import { assertDeliveryTopology, createBrokerClient } from "@notifyeer/shared/amqp";
 import { createLogger } from "@notifyeer/shared/logger";
 import { createApp } from "./app.js";
+import { loadApiConfig } from "./shared/config.js";
 
 const logger = createLogger("api");
-const port = Number(process.env.API_PORT ?? 4000);
-const rabbitUrl =
-  process.env.RABBITMQ_URL ?? "amqp://notifyeer:notifyeer_dev@localhost:5672";
+const config = loadApiConfig();
 
-const broker = createBrokerClient(rabbitUrl, logger);
+const broker = createBrokerClient(config.rabbitUrl, logger, {
+  prefetch: 0,
+  onConnect: async (channel) => {
+    await assertDeliveryTopology(channel);
+    logger.info("Asserted RabbitMQ delivery topology");
+  },
+});
 
 async function start() {
   try {
     await broker.connect();
   } catch (err) {
-    logger.warn(
-      { err },
-      "Initial RabbitMQ connection failed; will keep retrying in background",
-    );
+    logger.warn({ err }, "Initial RabbitMQ connection failed; will keep retrying in background");
   }
 
-  const app = createApp({ broker, logger });
-  const server = app.listen(port, "0.0.0.0", () => {
-    logger.info({ port }, "Notifyeer API listening");
+  const app = createApp({ broker, logger, config });
+  const server = app.listen(config.port, "0.0.0.0", () => {
+    logger.info({ port: config.port }, "Notifyeer API listening");
   });
 
   const shutdown = async (signal: string) => {

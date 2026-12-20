@@ -71,6 +71,8 @@ services:
     command: ["pnpm", "--filter", "@notifyeer/worker", "dev"]
     env_file:
       - .env
+    environment:
+      SIMULATED_DELIVERY_DELAY_MS: ${SIMULATED_DELIVERY_DELAY_MS:-150}
     ports:
       - "${WORKER_HEALTH_PORT:-4001}:4001"
     volumes:

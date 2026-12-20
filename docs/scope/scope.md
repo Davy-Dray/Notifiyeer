@@ -12,10 +12,10 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | # | Feature | Phase | Status |
 |---|---|---|---|
 | 1 | Stack and architecture | Foundation | done |
-| 2 | Coding standards and tooling | Foundation | planned |
-| 3 | Data model | Foundation | planned |
-| 4 | Design system and UI foundation | Foundation | planned |
-| 5 | Direct notification loop | Slice 1 | planned |
+| 2 | Coding standards and tooling | Foundation | done |
+| 3 | Data model | Foundation | done |
+| 4 | Design system and UI foundation | Foundation | done |
+| 5 | Direct notification loop | Slice 1 | done |
 | 6 | Subject subscriptions and broadcast fanout | Slice 2 | planned |
 | 7 | Priority queuing | Slice 3 | planned |
 | 8 | Channel preferences and real email delivery | Slice 4 | planned |
@@ -36,28 +36,58 @@ Decide the stack for the API, database, background worker queue, email transport
 - [ ] Review it (fresh model): `/check review stack and architecture` (skipped)
 - [ ] Document it: `/document stack and architecture` (skipped)
 
-### 2. Coding standards and tooling
+### 2. Coding standards and tooling · done
+code in biome.json, .husky/, .github/workflows/ci.yml, package.json
 Capture project conventions into root `AGENTS.md` from the real scaffolded codebase, then install lint, format, type checking, and `pre-commit` enforcement.
 **Done when:** root `AGENTS.md` reflects the real stack, and lint, format, and `pre-commit` checks run clean.
-- [ ] Capture conventions and tooling choices: `/audit`
-- [ ] Install the tooling: `/develop tooling`
+- [x] Capture conventions and tooling choices: `/audit`
+- [x] Install the tooling: `/develop tooling`
 
-### 3. Data model · needs a decision
+### 3. Data model · done
+spec [0002](../specs/0002-data-model/index.md) · code in packages/db/, packages/shared/
 Core entities and relationships that every slice builds on: users, authentication credentials, subjects (topics), subscriptions, channel preferences, quiet hours windows, notifications, and delivery logs.
 **Done when:** schema migrations run cleanly and support subscriptions, priority queues, channel routing, quiet hours, and retry history without breaking changes.
-- [ ] Design it (spec): `/architect data model`
+- [x] Design it (spec): `/architect data model`
+- [x] Build it: `/develop data model`
+  - [x] Prisma schema, initial PostgreSQL migration, and `@notifyeer/db` re-exports (`AC-1`, `AC-2`, `AC-3`, `AC-6`)
+  - [x] Shared browser safe Zod v3 enum and flat entity DTO schemas in `packages/shared` (`AC-5`)
+  - [x] Idempotent local seed script and full typecheck/build verification (`AC-4`, `AC-6`)
+- [x] Verify it: `/check verify data model`
+- [x] Test it: `/test data model`
+- [x] Review it (fresh model): `/check review data model`
+- [x] Document it: `/document data model`
 
-### 4. Design system and UI foundation · needs a decision
+### 4. Design system and UI foundation · done
+spec [0003](../specs/0003-design-system-and-ui-foundation/index.md) · code in docs/design.md, apps/web/
 Shared visual language, navigation shell, and base components for the small companion web app covering users, topics, preferences, and delivery logs.
 **Done when:** `design.md` defines layout, typography, colors, and base components, and the app shell renders with working navigation between sections.
-- [ ] Design it (spec): `/architect design system and UI foundation`
+- [x] Design it (spec): `/architect design system and UI foundation`
+- [x] Build it: `/develop design system and UI foundation`
+  - [x] Write `docs/design.md` visual system and configure Tailwind CSS v4 tokens, local fonts, and light and dark theming (`AC-1`, `AC-2`)
+  - [x] Build responsive `AppShell`, navigation routes, shared `/health` indicator, `AuthShellContext`, `ErrorBoundary`, and `ToastProvider` (`AC-3`, `AC-5`, `AC-6`)
+  - [x] Build owned Radix backed UI components, exhaustive `@notifyeer/shared` domain badges, and dev `/design` gallery (`AC-4`, `AC-6`)
+  - [x] Configure Vitest with React Testing Library in `apps/web`, write component and accessibility tests, and verify Docker build and checks (`AC-7`)
+- [x] Verify it: `/check verify design system and UI foundation`
+- [x] Test it: `/test design system and UI foundation`
+- [x] Review it (fresh model): `/check review design system and UI foundation`
+- [x] Document it: `/document design system and UI foundation`
 
 ## Slice 1: Direct notification loop
 
-### 5. Direct notification loop · needs a decision
+### 5. Direct notification loop · done
+spec [0004](../specs/0004-direct-notification-loop/index.md) · code in packages/shared/, apps/api/, apps/worker/, apps/web/
 The first vertical thread through every layer (merged with the walking skeleton): authenticate a caller or user, send one notification to one user via the API, enqueue it in the background worker, deliver it through one simulated channel, record the delivery log, and trigger and view it in the web app.
 **Done when:** an authenticated request sends a single user notification through the queue to a simulated delivery, stores its status in delivery history, and is visible from the web app.
-- [ ] Design it (spec): `/architect direct notification loop`
+- [x] Design it (spec): `/architect direct notification loop`
+- [x] Build it: `/develop direct notification loop`
+  - [x] Shared Zod contracts, RabbitMQ priority topology, and reconnect plus publisher confirm helpers (`AC-1`, `AC-3`, `AC-4`, `AC-5`, `AC-6`)
+  - [x] API JWT auth, role guards, admin user list, direct send with channel fallback, and broker failure handling (`AC-1`, `AC-2`, `AC-3`, `AC-4`, `AC-8`)
+  - [x] Worker consumer with atomic idempotent claims and simulated adapter, plus cursor paginated delivery reads and OpenAPI (`AC-2`, `AC-5`, `AC-6`, `AC-8`)
+  - [x] Companion web app JWT auth (`/login`), Overview Quick Send, `/logs` detail drawer, and unit, integration, and component tests (`AC-7`, `AC-8`)
+- [x] Verify it: `/check verify direct notification loop`
+- [x] Test it: `/test direct notification loop`
+- [x] Review it (fresh model): `/check review direct notification loop`
+- [x] Document it: `/document direct notification loop`
 
 ## Slice 2: Subject subscriptions and broadcast fanout
 

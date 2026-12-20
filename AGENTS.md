@@ -17,6 +17,8 @@ pnpm install              # Install workspace dependencies
 docker compose up -d      # Boot postgres, rabbitmq, mailpit, api, worker, web
 pnpm build                # Typecheck all packages and build apps/web
 pnpm typecheck            # Run tsc --noEmit across all workspaces
+pnpm lint                 # Check Biome lint and formatting
+pnpm test                 # Run Vitest unit and integration suites
 pnpm db:generate          # Regenerate Prisma client in packages/db
 ```
 
@@ -48,6 +50,7 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/` (`index.md`, `rational
 - [prisma-cli](.agents/skills/prisma-cli/): `prisma/skills`, Prisma CLI generate and migration workflows
 - [docker-compose-patterns](.agents/skills/docker-compose-patterns/): `docker/skills`, Compose service wiring, health checks, and volumes
 - [docker-build-strategies](.agents/skills/docker-build-strategies/): `docker/skills`, Dockerfile layering and caching practices
+- [vitest](.agents/skills/vitest/): `antfu/skills`, Vitest unit, integration, and component testing conventions
 
 MCP servers: `@modelcontextprotocol/server-postgres` (recommended), `ckreiling/mcp-server-docker` (recommended), `rabbitmq-mcp` (recommended)
 
