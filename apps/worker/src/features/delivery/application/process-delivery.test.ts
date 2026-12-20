@@ -140,4 +140,45 @@ describe("ProcessDeliveryUseCase (AC-5)", () => {
       { errorMessage: "Simulated transport timeout", attemptNumber: 1 },
     ]);
   });
+
+  it("does not call markFailed when markSucceeded throws a persistence error after adapter success", async () => {
+    let markFailedCalled = false;
+    const repo: WorkerDeliveryRepository = {
+      exists: async () => true,
+      claimQueuedDelivery: async () => BASE_CLAIMED,
+      findNotificationById: async () => ({
+        id: BASE_CLAIMED.notificationId,
+        title: "Welcome",
+        body: "Hello Alice",
+        priority: "normal",
+      }),
+      markSucceeded: async () => {
+        throw new Error("DB connection lost during commit");
+      },
+      markFailed: async () => {
+        markFailedCalled = true;
+      },
+    };
+    const adapter: ChannelDeliveryAdapter = {
+      deliver: async () => ({
+        durationMs: 10,
+        providerResponse: { simulated: true },
+      }),
+    };
+
+    const useCase = new ProcessDeliveryUseCase(repo, adapter);
+    const result = await useCase.execute({
+      deliveryId: BASE_CLAIMED.id,
+      correlationId: "44444444-4444-4444-8444-444444444444",
+    });
+
+    expect(markFailedCalled).toBe(false);
+    expect(result).toEqual({
+      status: "persistence_error",
+      deliveryId: BASE_CLAIMED.id,
+      attemptNumber: 1,
+      intendedStatus: "sent",
+      error: "DB connection lost during commit",
+    });
+  });
 });

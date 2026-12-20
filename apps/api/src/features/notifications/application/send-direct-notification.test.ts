@@ -102,32 +102,7 @@ describe("SendDirectNotificationUseCase (AC-3, AC-4)", () => {
     };
 
     const useCase = new SendDirectNotificationUseCase(repo, publisher);
-    await expect(
-      useCase.execute({
-        request: {
-          recipientUserId: d1.userId,
-          title: "Outage",
-          body: "Check status",
-          priority: "high",
-        },
-        createdByUserId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-        correlationId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-      }),
-    ).rejects.toMatchObject({
-      statusCode: 503,
-      code: "SERVICE_UNAVAILABLE",
-      details: {
-        notificationId: notification.id,
-        queuedDeliveryIds: [d1.id],
-        failedDeliveryIds: [d2.id],
-      },
-    });
-
-    expect(markedFailed).toHaveLength(1);
-    expect(markedFailed[0]?.ids).toEqual([d2.id]);
-    expect(markedFailed[0]?.error).toContain("Channel closed");
-
-    // Verify instanceof check
+    let caughtError: unknown;
     try {
       await useCase.execute({
         request: {
@@ -140,7 +115,22 @@ describe("SendDirectNotificationUseCase (AC-3, AC-4)", () => {
         correlationId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
       });
     } catch (err) {
-      expect(err).toBeInstanceOf(ServiceUnavailableError);
+      caughtError = err;
     }
+
+    expect(caughtError).toBeInstanceOf(ServiceUnavailableError);
+    expect(caughtError).toMatchObject({
+      statusCode: 503,
+      code: "SERVICE_UNAVAILABLE",
+      details: {
+        notificationId: notification.id,
+        queuedDeliveryIds: [d1.id],
+        failedDeliveryIds: [d2.id],
+      },
+    });
+
+    expect(markedFailed).toHaveLength(1);
+    expect(markedFailed[0]?.ids).toEqual([d2.id]);
+    expect(markedFailed[0]?.error).toContain("Channel closed");
   });
 });

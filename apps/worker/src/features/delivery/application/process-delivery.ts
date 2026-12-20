@@ -1,4 +1,8 @@
-import type { ChannelDeliveryAdapter, WorkerDeliveryRepository } from "../domain/delivery-ports.js";
+import type {
+  ChannelDeliveryAdapter,
+  SimulatedDeliveryResult,
+  WorkerDeliveryRepository,
+} from "../domain/delivery-ports.js";
 
 const MAX_ERROR_MESSAGE_LENGTH = 1000;
 
@@ -9,6 +13,13 @@ export type ProcessDeliveryOutcome =
       deliveryId: string;
       attemptNumber: number;
       durationMs: number;
+      error: string;
+    }
+  | {
+      status: "persistence_error";
+      deliveryId: string;
+      attemptNumber: number;
+      intendedStatus: "sent" | "failed";
       error: string;
     }
   | { status: "already_processed"; deliveryId: string }
@@ -36,13 +47,23 @@ export class ProcessDeliveryUseCase {
     const notification = await this.repository.findNotificationById(claimed.notificationId);
     if (!notification) {
       const errorMessage = "Parent notification not found";
-      await this.repository.markFailed({
-        deliveryId: claimed.id,
-        attemptNumber: claimed.attemptCount,
-        channel: claimed.channel,
-        errorMessage,
-        durationMs: 0,
-      });
+      try {
+        await this.repository.markFailed({
+          deliveryId: claimed.id,
+          attemptNumber: claimed.attemptCount,
+          channel: claimed.channel,
+          errorMessage,
+          durationMs: 0,
+        });
+      } catch (persistErr) {
+        return {
+          status: "persistence_error",
+          deliveryId: claimed.id,
+          attemptNumber: claimed.attemptCount,
+          intendedStatus: "failed",
+          error: persistErr instanceof Error ? persistErr.message : String(persistErr),
+        };
+      }
       return {
         status: "failed",
         deliveryId: claimed.id,
@@ -53,33 +74,32 @@ export class ProcessDeliveryUseCase {
     }
 
     const startedAt = performance.now();
+    let deliveryResult: SimulatedDeliveryResult;
     try {
-      const result = await this.adapter.deliver({ delivery: claimed, notification });
-      await this.repository.markSucceeded({
-        deliveryId: claimed.id,
-        attemptNumber: claimed.attemptCount,
-        channel: claimed.channel,
-        providerResponse: result.providerResponse,
-        durationMs: result.durationMs,
-      });
-      return {
-        status: "sent",
-        deliveryId: claimed.id,
-        attemptNumber: claimed.attemptCount,
-        durationMs: result.durationMs,
-      };
-    } catch (err) {
+      deliveryResult = await this.adapter.deliver({ delivery: claimed, notification });
+    } catch (adapterErr) {
       const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
-      const rawMessage = err instanceof Error ? err.message : String(err);
+      const rawMessage = adapterErr instanceof Error ? adapterErr.message : String(adapterErr);
       const errorMessage = rawMessage.slice(0, MAX_ERROR_MESSAGE_LENGTH);
 
-      await this.repository.markFailed({
-        deliveryId: claimed.id,
-        attemptNumber: claimed.attemptCount,
-        channel: claimed.channel,
-        errorMessage,
-        durationMs,
-      });
+      try {
+        await this.repository.markFailed({
+          deliveryId: claimed.id,
+          attemptNumber: claimed.attemptCount,
+          channel: claimed.channel,
+          errorMessage,
+          durationMs,
+        });
+      } catch (persistErr) {
+        return {
+          status: "persistence_error",
+          deliveryId: claimed.id,
+          attemptNumber: claimed.attemptCount,
+          intendedStatus: "failed",
+          error: persistErr instanceof Error ? persistErr.message : String(persistErr),
+        };
+      }
+
       return {
         status: "failed",
         deliveryId: claimed.id,
@@ -88,5 +108,30 @@ export class ProcessDeliveryUseCase {
         error: errorMessage,
       };
     }
+
+    try {
+      await this.repository.markSucceeded({
+        deliveryId: claimed.id,
+        attemptNumber: claimed.attemptCount,
+        channel: claimed.channel,
+        providerResponse: deliveryResult.providerResponse,
+        durationMs: deliveryResult.durationMs,
+      });
+    } catch (persistErr) {
+      return {
+        status: "persistence_error",
+        deliveryId: claimed.id,
+        attemptNumber: claimed.attemptCount,
+        intendedStatus: "sent",
+        error: persistErr instanceof Error ? persistErr.message : String(persistErr),
+      };
+    }
+
+    return {
+      status: "sent",
+      deliveryId: claimed.id,
+      attemptNumber: claimed.attemptCount,
+      durationMs: deliveryResult.durationMs,
+    };
   }
 }

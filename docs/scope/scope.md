@@ -86,8 +86,8 @@ The first vertical thread through every layer (merged with the walking skeleton)
   - [x] Companion web app JWT auth (`/login`), Overview Quick Send, `/logs` detail drawer, and unit, integration, and component tests (`AC-7`, `AC-8`)
 - [x] Verify it: `/check verify direct notification loop`
 - [x] Test it: `/test direct notification loop`
-- [ ] Review it (fresh model): `/check review direct notification loop`
-- [ ] Document it: `/document direct notification loop`
+- [x] Review it (fresh model): `/check review direct notification loop`
+- [x] Document it: `/document direct notification loop`
 
 ## Slice 2: Subject subscriptions and broadcast fanout
 

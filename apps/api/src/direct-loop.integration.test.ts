@@ -13,11 +13,21 @@ const TEST_JWT_SECRET = "test-secret-key-at-least-32-characters-long!";
 const RABBIT_URL = process.env.RABBITMQ_URL ?? "amqp://notifyeer:notifyeer_dev@localhost:5672";
 
 const dbAvailable = await checkDatabaseHealth();
+const probeLogger = createLogger("api-test-probe");
+const probeBroker = createBrokerClient(RABBIT_URL, probeLogger, { prefetch: 0 });
+let rabbitAvailable = false;
+try {
+  await probeBroker.connect();
+  rabbitAvailable = true;
+} catch {
+  rabbitAvailable = false;
+} finally {
+  await probeBroker.close();
+}
 
 describe.skipIf(!dbAvailable)("Direct notification loop API integration (AC-1..AC-6)", () => {
   const logger = createLogger("api-test");
   let broker: BrokerClient;
-  let rabbitAvailable = false;
   const createdEmails: string[] = [];
 
   beforeAll(async () => {
@@ -27,11 +37,8 @@ describe.skipIf(!dbAvailable)("Direct notification loop API integration (AC-1..A
         await assertDeliveryTopology(ch);
       },
     });
-    try {
+    if (rabbitAvailable) {
       await broker.connect();
-      rabbitAvailable = true;
-    } catch {
-      rabbitAvailable = false;
     }
   });
 
@@ -151,62 +158,86 @@ describe.skipIf(!dbAvailable)("Direct notification loop API integration (AC-1..A
     expect(failedDelivery?.lastError).toContain("Broker publish failed");
   });
 
-  it("enqueues direct notification and paginates deliveries when RabbitMQ is up (AC-3, AC-6)", async () => {
-    if (!rabbitAvailable) return;
+  it.skipIf(!rabbitAvailable)(
+    "enqueues direct notification, checks attempts, enforces member 403 on other user deliveries, and paginates (AC-2, AC-3, AC-6)",
+    async () => {
+      const app = createApp({
+        broker,
+        logger,
+        config: {
+          port: 0,
+          rabbitUrl: RABBIT_URL,
+          jwtSecret: TEST_JWT_SECRET,
+          jwtExpiresIn: "24h",
+        },
+      });
 
-    const app = createApp({
-      broker,
-      logger,
-      config: {
-        port: 0,
-        rabbitUrl: RABBIT_URL,
-        jwtSecret: TEST_JWT_SECRET,
-        jwtExpiresIn: "24h",
-      },
-    });
+      const adminEmail = `admin-live-${Date.now()}@notifyeer.local`;
+      const otherMemberEmail = `other-member-${Date.now()}@notifyeer.local`;
+      createdEmails.push(adminEmail, otherMemberEmail);
 
-    const adminEmail = `admin-live-${Date.now()}@notifyeer.local`;
-    createdEmails.push(adminEmail);
+      const reg = await request(app)
+        .post("/api/v1/auth/register")
+        .send({ email: adminEmail, password: "Password123!", displayName: "Live Admin" })
+        .expect(201);
 
-    const reg = await request(app)
-      .post("/api/v1/auth/register")
-      .send({ email: adminEmail, password: "Password123!", displayName: "Live Admin" })
-      .expect(201);
+      const otherReg = await request(app)
+        .post("/api/v1/auth/register")
+        .send({ email: otherMemberEmail, password: "Password123!", displayName: "Other Member" })
+        .expect(201);
 
-    const adminId: string = reg.body.user.id;
-    await prisma.user.update({ where: { id: adminId }, data: { role: "admin" } });
+      const adminId: string = reg.body.user.id;
+      const otherMemberToken: string = otherReg.body.token;
+      await prisma.user.update({ where: { id: adminId }, data: { role: "admin" } });
 
-    const loginRes = await request(app)
-      .post("/api/v1/auth/login")
-      .send({ email: adminEmail, password: "Password123!" })
-      .expect(200);
+      const loginRes = await request(app)
+        .post("/api/v1/auth/login")
+        .send({ email: adminEmail, password: "Password123!" })
+        .expect(200);
 
-    const sendRes = await request(app)
-      .post("/api/v1/notifications/direct")
-      .set("Authorization", `Bearer ${loginRes.body.token}`)
-      .send({
-        recipientUserId: adminId,
-        title: "Live loop test",
-        body: "Hello from integration test",
-        priority: "urgent",
-      })
-      .expect(202);
+      const sendRes = await request(app)
+        .post("/api/v1/notifications/direct")
+        .set("Authorization", `Bearer ${loginRes.body.token}`)
+        .send({
+          recipientUserId: adminId,
+          title: "Live loop test",
+          body: "Hello from integration test",
+          priority: "urgent",
+        })
+        .expect(202);
 
-    expect(sendRes.body.deliveries).toHaveLength(1);
-    const deliveryId: string = sendRes.body.deliveries[0].id;
+      expect(sendRes.body.deliveries).toHaveLength(1);
+      const deliveryId: string = sendRes.body.deliveries[0].id;
 
-    const detailRes = await request(app)
-      .get(`/api/v1/deliveries/${deliveryId}`)
-      .set("Authorization", `Bearer ${loginRes.body.token}`)
-      .expect(200);
-    expect(detailRes.body.notification.title).toBe("Live loop test");
+      const detailRes = await request(app)
+        .get(`/api/v1/deliveries/${deliveryId}`)
+        .set("Authorization", `Bearer ${loginRes.body.token}`)
+        .expect(200);
+      expect(detailRes.body.notification.title).toBe("Live loop test");
 
-    const listRes = await request(app)
-      .get("/api/v1/deliveries?limit=1")
-      .set("Authorization", `Bearer ${loginRes.body.token}`)
-      .expect(200);
-    expect(listRes.body.data).toHaveLength(1);
-  });
+      const attemptsRes = await request(app)
+        .get(`/api/v1/deliveries/${deliveryId}/attempts`)
+        .set("Authorization", `Bearer ${loginRes.body.token}`)
+        .expect(200);
+      expect(Array.isArray(attemptsRes.body.data)).toBe(true);
+
+      // Member cannot read another user's delivery or attempts
+      await request(app)
+        .get(`/api/v1/deliveries/${deliveryId}`)
+        .set("Authorization", `Bearer ${otherMemberToken}`)
+        .expect(403);
+      await request(app)
+        .get(`/api/v1/deliveries/${deliveryId}/attempts`)
+        .set("Authorization", `Bearer ${otherMemberToken}`)
+        .expect(403);
+
+      const listRes = await request(app)
+        .get("/api/v1/deliveries?limit=1")
+        .set("Authorization", `Bearer ${loginRes.body.token}`)
+        .expect(200);
+      expect(listRes.body.data).toHaveLength(1);
+    },
+  );
 
   it("returns 401 from /auth/me after user is deleted, preserves same-millisecond cursor rows, and enforces canonical error envelopes (AC-1, AC-6, AC-8)", async () => {
     const app = createApp({
